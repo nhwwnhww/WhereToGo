@@ -1,0 +1,812 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		B00000000000000000000001 /* QuNaErApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000002 /* QuNaErApp.swift */; };
+		B00000000000000000000002 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000003 /* RootView.swift */; };
+		B00000000000000000000003 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000004 /* Assets.xcassets */; };
+		B00000000000000000000004 /* Categories.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000005 /* Categories.swift */; };
+		B00000000000000000000005 /* Trip.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000006 /* Trip.swift */; };
+		B00000000000000000000006 /* TripPlace.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000007 /* TripPlace.swift */; };
+		B00000000000000000000007 /* Expense.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000008 /* Expense.swift */; };
+		B00000000000000000000034 /* ExchangeRateRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000035 /* ExchangeRateRecord.swift */; };
+		B00000000000000000000008 /* PhotoEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000009 /* PhotoEntry.swift */; };
+		B00000000000000000000009 /* NoteEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000000A /* NoteEntry.swift */; };
+		B0000000000000000000000A /* MoneyUtilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000000B /* MoneyUtilities.swift */; };
+		B0000000000000000000000B /* AppRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000000C /* AppRootView.swift */; };
+		B0000000000000000000000C /* AppModelContainerFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000000D /* AppModelContainerFactory.swift */; };
+		B0000000000000000000000D /* PreviewModelContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000000E /* PreviewModelContainer.swift */; };
+		B0000000000000000000000E /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000000F /* AppTheme.swift */; };
+		B0000000000000000000000F /* CardContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000010 /* CardContainer.swift */; };
+		B00000000000000000000010 /* PrimaryActionButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000011 /* PrimaryActionButton.swift */; };
+		B00000000000000000000011 /* SecondaryActionButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000012 /* SecondaryActionButton.swift */; };
+		B00000000000000000000012 /* EmptyStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000013 /* EmptyStateView.swift */; };
+		B00000000000000000000013 /* SectionHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000014 /* SectionHeaderView.swift */; };
+		B00000000000000000000014 /* StatCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000015 /* StatCard.swift */; };
+		B00000000000000000000015 /* TripsListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000016 /* TripsListView.swift */; };
+		B00000000000000000000016 /* TripFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000017 /* TripFormView.swift */; };
+		B00000000000000000000017 /* TripDashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000018 /* TripDashboardView.swift */; };
+		B00000000000000000000018 /* PlacesListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000019 /* PlacesListView.swift */; };
+		B00000000000000000000019 /* TripMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000001A /* TripMapView.swift */; };
+		B0000000000000000000001A /* ExpensesListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000001B /* ExpensesListView.swift */; };
+		B0000000000000000000001B /* PhotosListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000001C /* PhotosListView.swift */; };
+		B0000000000000000000001C /* NotesListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000001D /* NotesListView.swift */; };
+		B0000000000000000000001D /* TripModulePreviewData.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000001E /* TripModulePreviewData.swift */; };
+		B0000000000000000000001E /* PlaceFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000001F /* PlaceFormView.swift */; };
+		B0000000000000000000001F /* PlaceDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000020 /* PlaceDetailView.swift */; };
+		B00000000000000000000020 /* ExpenseFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000021 /* ExpenseFormView.swift */; };
+		B00000000000000000000021 /* ExpenseDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000022 /* ExpenseDetailView.swift */; };
+		B00000000000000000000022 /* ImageStorageService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000023 /* ImageStorageService.swift */; };
+		B00000000000000000000023 /* ImagePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000024 /* ImagePickerView.swift */; };
+		B00000000000000000000024 /* PhotoDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000025 /* PhotoDetailView.swift */; };
+		B00000000000000000000025 /* NoteFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000026 /* NoteFormView.swift */; };
+		B00000000000000000000026 /* NoteDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000027 /* NoteDetailView.swift */; };
+		B00000000000000000000027 /* ExpenseChartsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000028 /* ExpenseChartsView.swift */; };
+		B00000000000000000000028 /* TripTimelineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000029 /* TripTimelineView.swift */; };
+		B00000000000000000000029 /* ExportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000002A /* ExportService.swift */; };
+		B0000000000000000000002A /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000002B /* SettingsView.swift */; };
+		B0000000000000000000002B /* TripStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000002C /* TripStatus.swift */; };
+		B0000000000000000000002C /* TripStatusFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000002D /* TripStatusFormatter.swift */; };
+		B0000000000000000000002D /* MoneyInputField.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000002E /* MoneyInputField.swift */; };
+		B0000000000000000000002E /* SampleDataFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000002F /* SampleDataFactory.swift */; };
+		B0000000000000000000002F /* PhotoEntryService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000030 /* PhotoEntryService.swift */; };
+		B00000000000000000000030 /* PlaceSearchViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000031 /* PlaceSearchViewModel.swift */; };
+		B00000000000000000000031 /* MapLinkParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000032 /* MapLinkParser.swift */; };
+		B00000000000000000000032 /* SplashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000033 /* SplashView.swift */; };
+		B00000000000000000000033 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000034 /* LaunchScreen.storyboard */; };
+		BT0000000000000000000001 /* TripStatusTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FT0000000000000000000001 /* TripStatusTests.swift */; };
+		BT0000000000000000000002 /* MVPFoundationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FT0000000000000000000003 /* MVPFoundationTests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		PX0000000000000000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = P00000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = T00000000000000000000001;
+			remoteInfo = QuNaEr;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		F00000000000000000000001 /* QuNaEr.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = QuNaEr.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F00000000000000000000002 /* QuNaErApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuNaErApp.swift; sourceTree = "<group>"; };
+		F00000000000000000000003 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		F00000000000000000000004 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		F00000000000000000000005 /* Categories.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Categories.swift; sourceTree = "<group>"; };
+		F00000000000000000000006 /* Trip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Trip.swift; sourceTree = "<group>"; };
+		F00000000000000000000007 /* TripPlace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripPlace.swift; sourceTree = "<group>"; };
+		F00000000000000000000008 /* Expense.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Expense.swift; sourceTree = "<group>"; };
+		F00000000000000000000035 /* ExchangeRateRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExchangeRateRecord.swift; sourceTree = "<group>"; };
+		F00000000000000000000009 /* PhotoEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoEntry.swift; sourceTree = "<group>"; };
+		F0000000000000000000000A /* NoteEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteEntry.swift; sourceTree = "<group>"; };
+		F0000000000000000000000B /* MoneyUtilities.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoneyUtilities.swift; sourceTree = "<group>"; };
+		F0000000000000000000000C /* AppRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRootView.swift; sourceTree = "<group>"; };
+		F0000000000000000000000D /* AppModelContainerFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModelContainerFactory.swift; sourceTree = "<group>"; };
+		F0000000000000000000000E /* PreviewModelContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewModelContainer.swift; sourceTree = "<group>"; };
+		F0000000000000000000000F /* AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTheme.swift; sourceTree = "<group>"; };
+		F00000000000000000000010 /* CardContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardContainer.swift; sourceTree = "<group>"; };
+		F00000000000000000000011 /* PrimaryActionButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrimaryActionButton.swift; sourceTree = "<group>"; };
+		F00000000000000000000012 /* SecondaryActionButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecondaryActionButton.swift; sourceTree = "<group>"; };
+		F00000000000000000000013 /* EmptyStateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmptyStateView.swift; sourceTree = "<group>"; };
+		F00000000000000000000014 /* SectionHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SectionHeaderView.swift; sourceTree = "<group>"; };
+		F00000000000000000000015 /* StatCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatCard.swift; sourceTree = "<group>"; };
+		F00000000000000000000016 /* TripsListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripsListView.swift; sourceTree = "<group>"; };
+		F00000000000000000000017 /* TripFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripFormView.swift; sourceTree = "<group>"; };
+		F00000000000000000000018 /* TripDashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripDashboardView.swift; sourceTree = "<group>"; };
+		F00000000000000000000019 /* PlacesListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlacesListView.swift; sourceTree = "<group>"; };
+		F0000000000000000000001A /* TripMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripMapView.swift; sourceTree = "<group>"; };
+		F0000000000000000000001B /* ExpensesListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExpensesListView.swift; sourceTree = "<group>"; };
+		F0000000000000000000001C /* PhotosListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotosListView.swift; sourceTree = "<group>"; };
+		F0000000000000000000001D /* NotesListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesListView.swift; sourceTree = "<group>"; };
+		F0000000000000000000001E /* TripModulePreviewData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripModulePreviewData.swift; sourceTree = "<group>"; };
+		F0000000000000000000001F /* PlaceFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceFormView.swift; sourceTree = "<group>"; };
+		F00000000000000000000020 /* PlaceDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceDetailView.swift; sourceTree = "<group>"; };
+		F00000000000000000000021 /* ExpenseFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExpenseFormView.swift; sourceTree = "<group>"; };
+		F00000000000000000000022 /* ExpenseDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExpenseDetailView.swift; sourceTree = "<group>"; };
+		F00000000000000000000023 /* ImageStorageService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageStorageService.swift; sourceTree = "<group>"; };
+		F00000000000000000000024 /* ImagePickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImagePickerView.swift; sourceTree = "<group>"; };
+		F00000000000000000000025 /* PhotoDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoDetailView.swift; sourceTree = "<group>"; };
+		F00000000000000000000026 /* NoteFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteFormView.swift; sourceTree = "<group>"; };
+		F00000000000000000000027 /* NoteDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteDetailView.swift; sourceTree = "<group>"; };
+		F00000000000000000000028 /* ExpenseChartsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExpenseChartsView.swift; sourceTree = "<group>"; };
+		F00000000000000000000029 /* TripTimelineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripTimelineView.swift; sourceTree = "<group>"; };
+		F0000000000000000000002A /* ExportService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportService.swift; sourceTree = "<group>"; };
+		F0000000000000000000002B /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		F0000000000000000000002C /* TripStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripStatus.swift; sourceTree = "<group>"; };
+		F0000000000000000000002D /* TripStatusFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripStatusFormatter.swift; sourceTree = "<group>"; };
+		F0000000000000000000002E /* MoneyInputField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoneyInputField.swift; sourceTree = "<group>"; };
+		F0000000000000000000002F /* SampleDataFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleDataFactory.swift; sourceTree = "<group>"; };
+		F00000000000000000000030 /* PhotoEntryService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoEntryService.swift; sourceTree = "<group>"; };
+		F00000000000000000000031 /* PlaceSearchViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceSearchViewModel.swift; sourceTree = "<group>"; };
+		F00000000000000000000032 /* MapLinkParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapLinkParser.swift; sourceTree = "<group>"; };
+		F00000000000000000000033 /* SplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashView.swift; sourceTree = "<group>"; };
+		F00000000000000000000034 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
+		FT0000000000000000000001 /* TripStatusTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripStatusTests.swift; sourceTree = "<group>"; };
+		FT0000000000000000000002 /* QuNaErTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = QuNaErTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		FT0000000000000000000003 /* MVPFoundationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MVPFoundationTests.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		H00000000000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		HT0000000000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		G00000000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				G00000000000000000000003 /* QuNaEr */,
+				GT0000000000000000000001 /* QuNaErTests */,
+				G00000000000000000000002 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		G00000000000000000000002 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F00000000000000000000001 /* QuNaEr.app */,
+				FT0000000000000000000002 /* QuNaErTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		G00000000000000000000003 /* QuNaEr */ = {
+			isa = PBXGroup;
+			children = (
+				G00000000000000000000004 /* App */,
+				G00000000000000000000005 /* Models */,
+				G00000000000000000000006 /* Services */,
+				G00000000000000000000007 /* ViewModels */,
+				G00000000000000000000008 /* Views */,
+				G00000000000000000000013 /* Utilities */,
+				G00000000000000000000014 /* Resources */,
+			);
+			path = QuNaEr;
+			sourceTree = "<group>";
+		};
+		G00000000000000000000004 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				F00000000000000000000002 /* QuNaErApp.swift */,
+				F00000000000000000000003 /* RootView.swift */,
+				F0000000000000000000000C /* AppRootView.swift */,
+				F00000000000000000000033 /* SplashView.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		G00000000000000000000005 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				F00000000000000000000005 /* Categories.swift */,
+				F00000000000000000000006 /* Trip.swift */,
+				F00000000000000000000007 /* TripPlace.swift */,
+				F00000000000000000000008 /* Expense.swift */,
+				F00000000000000000000035 /* ExchangeRateRecord.swift */,
+				F00000000000000000000009 /* PhotoEntry.swift */,
+				F0000000000000000000000A /* NoteEntry.swift */,
+				F0000000000000000000002C /* TripStatus.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		G00000000000000000000006 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				F00000000000000000000023 /* ImageStorageService.swift */,
+				F00000000000000000000030 /* PhotoEntryService.swift */,
+				F00000000000000000000032 /* MapLinkParser.swift */,
+				F0000000000000000000002A /* ExportService.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		G00000000000000000000007 /* ViewModels */ = {
+			isa = PBXGroup;
+			children = (
+				F00000000000000000000031 /* PlaceSearchViewModel.swift */,
+			);
+			path = ViewModels;
+			sourceTree = "<group>";
+		};
+		G00000000000000000000008 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				G00000000000000000000010 /* Dashboard */,
+				G0000000000000000000000A /* Trips */,
+				G0000000000000000000000B /* Places */,
+				G0000000000000000000000C /* Expenses */,
+				G0000000000000000000000D /* Photos */,
+				G0000000000000000000000E /* Notes */,
+				G00000000000000000000011 /* Map */,
+				G00000000000000000000012 /* Export */,
+				G0000000000000000000000F /* Settings */,
+				G00000000000000000000009 /* Components */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		G00000000000000000000009 /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				F00000000000000000000010 /* CardContainer.swift */,
+				F00000000000000000000011 /* PrimaryActionButton.swift */,
+				F00000000000000000000012 /* SecondaryActionButton.swift */,
+				F00000000000000000000013 /* EmptyStateView.swift */,
+				F00000000000000000000014 /* SectionHeaderView.swift */,
+				F00000000000000000000015 /* StatCard.swift */,
+				F00000000000000000000024 /* ImagePickerView.swift */,
+				F0000000000000000000002E /* MoneyInputField.swift */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
+		G0000000000000000000000A /* Trips */ = {
+			isa = PBXGroup;
+			children = (
+				F00000000000000000000016 /* TripsListView.swift */,
+				F00000000000000000000017 /* TripFormView.swift */,
+			);
+			path = Trips;
+			sourceTree = "<group>";
+		};
+		G0000000000000000000000B /* Places */ = {
+			isa = PBXGroup;
+			children = (
+				F00000000000000000000019 /* PlacesListView.swift */,
+				F0000000000000000000001F /* PlaceFormView.swift */,
+				F00000000000000000000020 /* PlaceDetailView.swift */,
+			);
+			path = Places;
+			sourceTree = "<group>";
+		};
+		G0000000000000000000000C /* Expenses */ = {
+			isa = PBXGroup;
+			children = (
+				F0000000000000000000001B /* ExpensesListView.swift */,
+				F00000000000000000000021 /* ExpenseFormView.swift */,
+				F00000000000000000000022 /* ExpenseDetailView.swift */,
+				F00000000000000000000028 /* ExpenseChartsView.swift */,
+			);
+			path = Expenses;
+			sourceTree = "<group>";
+		};
+		G0000000000000000000000D /* Photos */ = {
+			isa = PBXGroup;
+			children = (
+				F0000000000000000000001C /* PhotosListView.swift */,
+				F00000000000000000000025 /* PhotoDetailView.swift */,
+			);
+			path = Photos;
+			sourceTree = "<group>";
+		};
+		G0000000000000000000000E /* Notes */ = {
+			isa = PBXGroup;
+			children = (
+				F0000000000000000000001D /* NotesListView.swift */,
+				F00000000000000000000026 /* NoteFormView.swift */,
+				F00000000000000000000027 /* NoteDetailView.swift */,
+			);
+			path = Notes;
+			sourceTree = "<group>";
+		};
+		G0000000000000000000000F /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				F0000000000000000000002B /* SettingsView.swift */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
+		G00000000000000000000010 /* Dashboard */ = {
+			isa = PBXGroup;
+			children = (
+				F00000000000000000000018 /* TripDashboardView.swift */,
+				F00000000000000000000029 /* TripTimelineView.swift */,
+			);
+			path = Dashboard;
+			sourceTree = "<group>";
+		};
+		G00000000000000000000011 /* Map */ = {
+			isa = PBXGroup;
+			children = (
+				F0000000000000000000001A /* TripMapView.swift */,
+			);
+			path = Map;
+			sourceTree = "<group>";
+		};
+		G00000000000000000000012 /* Export */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Export;
+			sourceTree = "<group>";
+		};
+		G00000000000000000000013 /* Utilities */ = {
+			isa = PBXGroup;
+			children = (
+				F0000000000000000000000B /* MoneyUtilities.swift */,
+				F0000000000000000000000D /* AppModelContainerFactory.swift */,
+				F0000000000000000000000E /* PreviewModelContainer.swift */,
+				F0000000000000000000000F /* AppTheme.swift */,
+				F0000000000000000000001E /* TripModulePreviewData.swift */,
+				F0000000000000000000002D /* TripStatusFormatter.swift */,
+				F0000000000000000000002F /* SampleDataFactory.swift */,
+			);
+			path = Utilities;
+			sourceTree = "<group>";
+		};
+		G00000000000000000000014 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				F00000000000000000000004 /* Assets.xcassets */,
+				F00000000000000000000034 /* LaunchScreen.storyboard */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		GT0000000000000000000001 /* QuNaErTests */ = {
+			isa = PBXGroup;
+			children = (
+				FT0000000000000000000001 /* TripStatusTests.swift */,
+				FT0000000000000000000003 /* MVPFoundationTests.swift */,
+			);
+			path = QuNaErTests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		T00000000000000000000001 /* QuNaEr */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = L00000000000000000000002 /* Build configuration list for PBXNativeTarget "QuNaEr" */;
+			buildPhases = (
+				S00000000000000000000001 /* Sources */,
+				H00000000000000000000001 /* Frameworks */,
+				R00000000000000000000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = QuNaEr;
+			productName = QuNaEr;
+			productReference = F00000000000000000000001 /* QuNaEr.app */;
+			productType = "com.apple.product-type.application";
+		};
+		TT0000000000000000000001 /* QuNaErTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = LT0000000000000000000001 /* Build configuration list for PBXNativeTarget "QuNaErTests" */;
+			buildPhases = (
+				ST0000000000000000000001 /* Sources */,
+				HT0000000000000000000001 /* Frameworks */,
+				RT0000000000000000000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				DT0000000000000000000001 /* PBXTargetDependency */,
+			);
+			name = QuNaErTests;
+			productName = QuNaErTests;
+			productReference = FT0000000000000000000002 /* QuNaErTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		P00000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 2630;
+				TargetAttributes = {
+					T00000000000000000000001 = {
+						CreatedOnToolsVersion = 26.3;
+					};
+					TT0000000000000000000001 = {
+						CreatedOnToolsVersion = 26.3;
+						TestTargetID = T00000000000000000000001;
+					};
+				};
+			};
+			buildConfigurationList = L00000000000000000000001 /* Build configuration list for PBXProject "QuNaEr" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = G00000000000000000000001;
+			productRefGroup = G00000000000000000000002 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				T00000000000000000000001 /* QuNaEr */,
+				TT0000000000000000000001 /* QuNaErTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		R00000000000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B00000000000000000000003 /* Assets.xcassets in Resources */,
+				B00000000000000000000033 /* LaunchScreen.storyboard in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		RT0000000000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		S00000000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B00000000000000000000001 /* QuNaErApp.swift in Sources */,
+				B00000000000000000000002 /* RootView.swift in Sources */,
+				B00000000000000000000004 /* Categories.swift in Sources */,
+				B00000000000000000000005 /* Trip.swift in Sources */,
+				B00000000000000000000006 /* TripPlace.swift in Sources */,
+				B00000000000000000000007 /* Expense.swift in Sources */,
+				B00000000000000000000034 /* ExchangeRateRecord.swift in Sources */,
+				B00000000000000000000008 /* PhotoEntry.swift in Sources */,
+				B00000000000000000000009 /* NoteEntry.swift in Sources */,
+				B0000000000000000000000A /* MoneyUtilities.swift in Sources */,
+				B0000000000000000000000B /* AppRootView.swift in Sources */,
+				B00000000000000000000032 /* SplashView.swift in Sources */,
+				B0000000000000000000000C /* AppModelContainerFactory.swift in Sources */,
+				B0000000000000000000000D /* PreviewModelContainer.swift in Sources */,
+				B0000000000000000000000E /* AppTheme.swift in Sources */,
+				B0000000000000000000000F /* CardContainer.swift in Sources */,
+				B00000000000000000000010 /* PrimaryActionButton.swift in Sources */,
+				B00000000000000000000011 /* SecondaryActionButton.swift in Sources */,
+				B00000000000000000000012 /* EmptyStateView.swift in Sources */,
+				B00000000000000000000013 /* SectionHeaderView.swift in Sources */,
+				B00000000000000000000014 /* StatCard.swift in Sources */,
+				B00000000000000000000015 /* TripsListView.swift in Sources */,
+				B00000000000000000000016 /* TripFormView.swift in Sources */,
+				B00000000000000000000017 /* TripDashboardView.swift in Sources */,
+				B00000000000000000000018 /* PlacesListView.swift in Sources */,
+				B00000000000000000000019 /* TripMapView.swift in Sources */,
+				B0000000000000000000001A /* ExpensesListView.swift in Sources */,
+				B0000000000000000000001B /* PhotosListView.swift in Sources */,
+				B0000000000000000000001C /* NotesListView.swift in Sources */,
+				B0000000000000000000001D /* TripModulePreviewData.swift in Sources */,
+				B0000000000000000000001E /* PlaceFormView.swift in Sources */,
+				B0000000000000000000001F /* PlaceDetailView.swift in Sources */,
+				B00000000000000000000020 /* ExpenseFormView.swift in Sources */,
+				B00000000000000000000021 /* ExpenseDetailView.swift in Sources */,
+				B00000000000000000000022 /* ImageStorageService.swift in Sources */,
+				B0000000000000000000002F /* PhotoEntryService.swift in Sources */,
+				B00000000000000000000023 /* ImagePickerView.swift in Sources */,
+				B00000000000000000000024 /* PhotoDetailView.swift in Sources */,
+				B00000000000000000000025 /* NoteFormView.swift in Sources */,
+				B00000000000000000000026 /* NoteDetailView.swift in Sources */,
+				B00000000000000000000027 /* ExpenseChartsView.swift in Sources */,
+				B00000000000000000000028 /* TripTimelineView.swift in Sources */,
+				B00000000000000000000029 /* ExportService.swift in Sources */,
+				B0000000000000000000002A /* SettingsView.swift in Sources */,
+				B0000000000000000000002B /* TripStatus.swift in Sources */,
+				B0000000000000000000002C /* TripStatusFormatter.swift in Sources */,
+				B00000000000000000000030 /* PlaceSearchViewModel.swift in Sources */,
+				B00000000000000000000031 /* MapLinkParser.swift in Sources */,
+				B0000000000000000000002D /* MoneyInputField.swift in Sources */,
+				B0000000000000000000002E /* SampleDataFactory.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		ST0000000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BT0000000000000000000001 /* TripStatusTests.swift in Sources */,
+				BT0000000000000000000002 /* MVPFoundationTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		DT0000000000000000000001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = T00000000000000000000001 /* QuNaEr */;
+			targetProxy = PX0000000000000000000001 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		C00000000000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+			};
+			name = Debug;
+		};
+		C00000000000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		C00000000000000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = H2L5HNRFZ9;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "玩啥儿";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.travel";
+				INFOPLIST_KEY_NSCameraUsageDescription = "用于拍摄旅行照片和收据。";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "用于从相册选择旅行照片和收据。";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.weiweng.qunaer;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		C00000000000000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = H2L5HNRFZ9;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "玩啥儿";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.travel";
+				INFOPLIST_KEY_NSCameraUsageDescription = "用于拍摄旅行照片和收据。";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "用于从相册选择旅行照片和收据。";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.weiweng.qunaer;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		CT0000000000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.weiweng.qunaerTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/QuNaEr.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/QuNaEr";
+			};
+			name = Debug;
+		};
+		CT0000000000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.weiweng.qunaerTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/QuNaEr.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/QuNaEr";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		L00000000000000000000001 /* Build configuration list for PBXProject "QuNaEr" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C00000000000000000000001 /* Debug */,
+				C00000000000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		L00000000000000000000002 /* Build configuration list for PBXNativeTarget "QuNaEr" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C00000000000000000000003 /* Debug */,
+				C00000000000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		LT0000000000000000000001 /* Build configuration list for PBXNativeTarget "QuNaErTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CT0000000000000000000001 /* Debug */,
+				CT0000000000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = P00000000000000000000001 /* Project object */;
+}
