@@ -31,6 +31,10 @@ final class Expense {
     var isConversionManuallyOverridden: Bool = false
     var manualExchangeRateToTripCurrency: Double?
 
+    // Phase 6 migration-safe additions: Apple Pay auto-capture & natural-language triage flags.
+    var sourceTag: String? = nil
+    var needsTriage: Bool = false
+
     var createdAt: Date
     var updatedAt: Date
 
@@ -61,6 +65,8 @@ final class Expense {
         conversionSourceRaw: String? = nil,
         isConversionManuallyOverridden: Bool = false,
         manualExchangeRateToTripCurrency: Double? = nil,
+        sourceTag: String? = nil,
+        needsTriage: Bool = false,
         createdAt: Date = .now,
         updatedAt: Date = .now
     ) {
@@ -85,6 +91,8 @@ final class Expense {
         self.conversionSourceRaw = conversionSourceRaw
         self.isConversionManuallyOverridden = isConversionManuallyOverridden
         self.manualExchangeRateToTripCurrency = manualExchangeRateToTripCurrency
+        self.sourceTag = sourceTag
+        self.needsTriage = needsTriage
         self.createdAt = createdAt
         self.updatedAt = updatedAt
     }

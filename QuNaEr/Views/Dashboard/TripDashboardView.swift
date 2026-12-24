@@ -4,15 +4,67 @@ import UIKit
 
 struct TripDashboardView: View {
     @Environment(\.modelContext) private var modelContext
+    @Query private var allMembers: [TripMember]
+    @Query private var allSplits: [ExpenseSplit]
+    @AppStorage(ExpenseDisplayScope.storageKey) private var displayScopeRaw: String = ExpenseDisplayScope.personal.rawValue
+
     @State private var activeQuickActionSheet: DashboardQuickActionSheet?
     @State private var quickPhotoErrorMessage: String?
     @State private var cloudConfig: CloudInboxConfig = CloudTripInboxService.loadConfig()
     @State private var showingCloudInbox = false
+    @State private var showingBudgetEditor = false
     @State private var isSyncingCloud = false
     @State private var cloudSyncBannerText: String?
     @State private var cloudSyncBannerIsError = false
 
     let trip: Trip
+
+    private var displayScope: ExpenseDisplayScope {
+        ExpenseDisplayScope(rawValue: displayScopeRaw) ?? .personal
+    }
+
+    private var tripMembers: [TripMember] {
+        allMembers.filter { $0.tripID == trip.id }
+    }
+
+    private var tripSplits: [ExpenseSplit] {
+        allSplits.filter { $0.tripID == trip.id }
+    }
+
+    private var personalSpentMinorUnits: Int {
+        SplitSettlementService.totalMinorUnits(
+            for: trip.expenses,
+            scope: .personal,
+            members: tripMembers,
+            splits: tripSplits
+        )
+    }
+
+    private var teamSpentMinorUnits: Int {
+        SplitSettlementService.totalMinorUnits(
+            for: trip.expenses,
+            scope: .team,
+            members: tripMembers,
+            splits: tripSplits
+        )
+    }
+
+    private var groupSize: Int {
+        SplitSettlementService.effectiveGroupSize(
+            expenses: trip.expenses,
+            members: tripMembers,
+            splits: tripSplits
+        )
+    }
+
+    private var hasTeamSplitDifference: Bool {
+        teamSpentMinorUnits != personalSpentMinorUnits || groupSize > 1
+    }
+
+    private var teamAveragePerPersonMinorUnits: Int {
+        guard groupSize > 0 else { return teamSpentMinorUnits }
+        return Int((Double(teamSpentMinorUnits) / Double(groupSize)).rounded())
+    }
 
     private var coverPhoto: UIImage? {
         guard let first = trip.photos.first else { return nil }
@@ -21,11 +73,11 @@ struct TripDashboardView: View {
 
     private var budgetRatio: Double {
         guard trip.budgetMinorUnits > 0 else { return 0 }
-        return min(1.0, Double(totalSpentMinorUnits) / Double(trip.budgetMinorUnits))
+        return min(1.0, Double(personalSpentMinorUnits) / Double(trip.budgetMinorUnits))
     }
 
     private var isOverBudget: Bool {
-        trip.budgetMinorUnits > 0 && totalSpentMinorUnits > trip.budgetMinorUnits
+        trip.budgetMinorUnits > 0 && personalSpentMinorUnits > trip.budgetMinorUnits
     }
 
     var body: some View {
@@ -51,11 +103,12 @@ struct TripDashboardView: View {
 
                 heroStudioCard
                 quickActionRibbon
+                smartGuideGridSection
                 bentoModulesGrid
             }
             .padding(.horizontal, 16)
             .padding(.top, 10)
-            .padding(.bottom, 28)
+            .padding(.bottom, 76)
         }
         .refreshable {
             await triggerManualCloudSync()
@@ -65,6 +118,12 @@ struct TripDashboardView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
+                    Button {
+                        showingBudgetEditor = true
+                    } label: {
+                        Label("编辑个人预算", systemImage: "slider.horizontal.3")
+                    }
+                    Divider()
                     if cloudConfig.isConfigured {
                         Button {
                             Task { await triggerManualCloudSync() }
@@ -99,6 +158,12 @@ struct TripDashboardView: View {
             AITripImportView(initialTab: 1) { _ in
                 cloudConfig = CloudTripInboxService.loadConfig()
             }
+        }
+        .sheet(isPresented: $showingBudgetEditor) {
+            TripBudgetEditorSheet(
+                trip: trip,
+                personalSpentMinorUnits: personalSpentMinorUnits
+            )
         }
         .sheet(item: $activeQuickActionSheet) { sheet in
             quickActionSheetContent(for: sheet)
@@ -211,26 +276,81 @@ struct TripDashboardView: View {
                 .padding(16)
             }
 
-            // 预算三列指标 + 精密进度条（替代原来 3 张平铺统计卡）
+            // 预算三列指标 + 双视角切换（我的花费 ↔ 团队总计）
             VStack(spacing: 12) {
-                HStack(spacing: 0) {
-                    budgetColumn(
-                        title: "已花费",
-                        value: formattedMoney(totalSpentMinorUnits),
-                        accent: isOverBudget ? BrandColor.portraitCoral : BrandColor.tiffanyBlue
-                    )
-                    verticalHairline
-                    budgetColumn(
-                        title: "总预算",
-                        value: trip.budgetMinorUnits > 0 ? formattedMoney(trip.budgetMinorUnits) : "未设定",
-                        accent: .primary
-                    )
-                    verticalHairline
-                    budgetColumn(
-                        title: isOverBudget ? "已超支" : "剩余可用",
-                        value: trip.budgetMinorUnits > 0 ? formattedMoney(abs(remainingBudgetMinorUnits)) : "—",
-                        accent: isOverBudget ? BrandColor.portraitCoral : AppTheme.Colors.secondaryText
-                    )
+                HStack(spacing: 8) {
+                    scopeSwitcherPill
+                    Spacer(minLength: 4)
+                    if hasTeamSplitDifference {
+                        Text(
+                            displayScope == .personal
+                                ? "团队 \(formattedMoney(teamSpentMinorUnits))"
+                                : "我的 \(formattedMoney(personalSpentMinorUnits))"
+                        )
+                        .font(.caption2.monospacedDigit().weight(.semibold))
+                        .foregroundStyle(AppTheme.Colors.secondaryText)
+                        .lineLimit(1)
+                    }
+                }
+
+                if displayScope == .personal {
+                    HStack(spacing: 0) {
+                        budgetColumn(
+                            title: "我的花费",
+                            value: formattedMoney(personalSpentMinorUnits),
+                            accent: isOverBudget ? BrandColor.portraitCoral : BrandColor.tiffanyBlue
+                        )
+                        verticalHairline
+                        Button {
+                            showingBudgetEditor = true
+                        } label: {
+                            VStack(spacing: 4) {
+                                HStack(spacing: 3) {
+                                    Text("个人预算")
+                                        .font(.caption2.weight(.medium))
+                                        .foregroundStyle(AppTheme.Colors.secondaryText)
+                                    Image(systemName: "pencil")
+                                        .font(.system(size: 9, weight: .bold))
+                                        .foregroundStyle(BrandColor.tiffanyBlue)
+                                }
+                                Text(trip.budgetMinorUnits > 0 ? formattedMoney(trip.budgetMinorUnits) : "点此设定")
+                                    .font(.subheadline.monospacedDigit().weight(.bold))
+                                    .foregroundStyle(trip.budgetMinorUnits > 0 ? .primary : BrandColor.tiffanyBlue)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.75)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("编辑个人预算")
+                        verticalHairline
+                        budgetColumn(
+                            title: isOverBudget ? "已超支" : "剩余可用",
+                            value: trip.budgetMinorUnits > 0 ? formattedMoney(abs(remainingBudgetMinorUnits)) : "—",
+                            accent: isOverBudget ? BrandColor.portraitCoral : AppTheme.Colors.secondaryText
+                        )
+                    }
+                } else {
+                    HStack(spacing: 0) {
+                        budgetColumn(
+                            title: groupSize > 1 ? "团队总花费（\(groupSize)人）" : "团队总花费",
+                            value: formattedMoney(teamSpentMinorUnits),
+                            accent: BrandColor.tiffanyBlue
+                        )
+                        verticalHairline
+                        budgetColumn(
+                            title: "团队人均",
+                            value: formattedMoney(teamAveragePerPersonMinorUnits),
+                            accent: .primary
+                        )
+                        verticalHairline
+                        budgetColumn(
+                            title: "我的分摊",
+                            value: formattedMoney(personalSpentMinorUnits),
+                            accent: isOverBudget ? BrandColor.portraitCoral : BrandColor.tiffanyBlue
+                        )
+                    }
                 }
 
                 if trip.budgetMinorUnits > 0 {
@@ -242,16 +362,18 @@ struct TripDashboardView: View {
                                 Capsule()
                                     .fill(isOverBudget ? BrandColor.portraitCoral : BrandColor.tiffanyBlue)
                                     .frame(width: max(8, geo.size.width * budgetRatio))
+                                    .animation(.spring(response: 0.35, dampingFraction: 0.85), value: budgetRatio)
                             }
                         }
                         .frame(height: 6)
 
                         HStack {
-                            Text("预算进度")
+                            Text(displayScope == .personal ? "个人预算进度" : "我的预算进度（\(formattedMoney(personalSpentMinorUnits)) / \(formattedMoney(trip.budgetMinorUnits))）")
                                 .font(.caption2)
                                 .foregroundStyle(AppTheme.Colors.secondaryText)
+                                .lineLimit(1)
                             Spacer()
-                            Text("\(Int((Double(totalSpentMinorUnits) / Double(max(trip.budgetMinorUnits, 1)) * 100).rounded()))%")
+                            Text("\(Int((Double(personalSpentMinorUnits) / Double(max(trip.budgetMinorUnits, 1)) * 100).rounded()))%")
                                 .font(.caption2.monospacedDigit().weight(.bold))
                                 .foregroundStyle(isOverBudget ? BrandColor.portraitCoral : BrandColor.tiffanyBlue)
                         }
@@ -280,6 +402,39 @@ struct TripDashboardView: View {
                 .minimumScaleFactor(0.75)
         }
         .frame(maxWidth: .infinity)
+    }
+
+    private var scopeSwitcherPill: some View {
+        HStack(spacing: 2) {
+            ForEach(ExpenseDisplayScope.allCases) { scope in
+                let isSelected = displayScope == scope
+                Button {
+                    withAnimation(.spring(response: 0.28, dampingFraction: 0.85)) {
+                        displayScopeRaw = scope.rawValue
+                    }
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: scope.systemImage)
+                            .font(.system(size: 10, weight: .bold))
+                        Text(scope == .team && groupSize > 1 ? "团队总计·\(groupSize)人" : scope.shortLabel)
+                            .font(.caption2.weight(.bold))
+                    }
+                    .foregroundStyle(isSelected ? .white : AppTheme.Colors.secondaryText)
+                    .padding(.horizontal, 9)
+                    .padding(.vertical, 5)
+                    .background(
+                        isSelected ? BrandColor.tiffanyBlue : Color.clear,
+                        in: Capsule()
+                    )
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(3)
+        .background(AppTheme.Colors.elevatedBackground, in: Capsule())
+        .overlay {
+            Capsule().stroke(AppTheme.Colors.border, lineWidth: 0.75)
+        }
     }
 
     private var verticalHairline: some View {
@@ -350,10 +505,66 @@ struct TripDashboardView: View {
         .buttonStyle(.plain)
     }
 
-    // MARK: - 3. Bento 非对称旅行工作台模块
+    // MARK: - 3. 出行向导（两列 2×2 紧凑小块：天气穿衣 / 行程向导 / 沿途生态 / 地质化石）
+
+    private var smartGuideGridSection: some View {
+        let guideSections = TripGuideService.buildGuideSections(for: trip)
+        let primaryStop = TripWeatherService.weatherStops(for: trip).first
+        let ecoProfile = primaryStop.map { TripEcosystemService.regionalProfile(for: $0) }
+        let geoProfile = primaryStop.map { TripGeologyService.regionalProfile(for: $0) }
+        let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
+
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("出行向导")
+                    .font(.headline.weight(.bold))
+                Spacer()
+                Text(guideSections.isEmpty ? "智能感知" : "\(guideSections.count) 个大区")
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(AppTheme.Colors.secondaryText)
+            }
+
+            LazyVGrid(columns: columns, spacing: 12) {
+                TripWeatherBentoTile(trip: trip)
+
+                BentoCompactCard(
+                    title: "行程向导",
+                    metric: guideSections.isEmpty ? "待生成" : "\(guideSections.count) 站清单",
+                    footnote: "动植物 · 化石 · 特色美食",
+                    icon: "safari.fill",
+                    tint: BrandColor.tiffanyBlue
+                ) {
+                    TripGuideModeView(trip: trip)
+                }
+
+                BentoCompactCard(
+                    title: "沿途生态",
+                    metric: "🌳 🐦 🦘",
+                    footnote: ecoProfile?.curatedSpecies.prefix(2).map(\.commonName).joined(separator: " · ") ?? "路边高频树木与鸟兽",
+                    icon: "leaf.fill",
+                    tint: BrandColor.landscapeTeal
+                ) {
+                    TripEcosystemView(trip: trip)
+                }
+
+                BentoCompactCard(
+                    title: "地质与化石",
+                    metric: geoProfile.map { "\($0.fossilLevel.emoji) \($0.hazardLevel.rawValue)" } ?? "地貌预警",
+                    footnote: geoProfile?.landformBadge ?? "地貌 · 落石预警 · 化石",
+                    icon: "mountain.2.fill",
+                    tint: BrandColor.goldenAmber
+                ) {
+                    TripGeologyView(trip: trip)
+                }
+            }
+        }
+    }
+
+    // MARK: - 4. 旅程工作台（两列 2×3 整齐小块）
 
     private var bentoModulesGrid: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
+        return VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text("旅程工作台")
                     .font(.headline.weight(.bold))
@@ -363,54 +574,17 @@ struct TripDashboardView: View {
                     .foregroundStyle(AppTheme.Colors.secondaryText)
             }
 
-            // 第一行：重点功能卡（记账分账 — 占据视觉主位）
-            NavigationLink {
-                ExpensesListView(trip: trip)
-            } label: {
-                HStack(spacing: 14) {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(AppTheme.Colors.mintTintSurface)
-                            .frame(width: 48, height: 48)
-                        Image(systemName: "creditcard.fill")
-                            .font(.title3.weight(.semibold))
-                            .foregroundStyle(BrandColor.tiffanyBlue)
-                    }
-
-                    VStack(alignment: .leading, spacing: 3) {
-                        HStack(spacing: 6) {
-                            Text("消费与多人分账")
-                                .font(.headline)
-                                .foregroundStyle(.primary)
-                            Text("AA · 拼车 · 小票OCR")
-                                .font(.caption2.weight(.semibold))
-                                .foregroundStyle(BrandColor.tiffanyBlue)
-                                .padding(.horizontal, 7)
-                                .padding(.vertical, 2)
-                                .background(AppTheme.Colors.mintTintSurface, in: Capsule())
-                        }
-                        Text("\(trip.expenses.count) 笔账单 · 累计 \(formattedMoney(totalSpentMinorUnits))")
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(AppTheme.Colors.secondaryText)
-                    }
-
-                    Spacer()
-
-                    Image(systemName: "chevron.right")
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(BrandColor.tiffanyBlue)
+            LazyVGrid(columns: columns, spacing: 12) {
+                BentoCompactCard(
+                    title: "消费分账",
+                    metric: "\(trip.expenses.count) 笔",
+                    footnote: "我的 \(formattedMoney(personalSpentMinorUnits))",
+                    icon: "creditcard.fill",
+                    tint: BrandColor.tiffanyBlue
+                ) {
+                    ExpensesListView(trip: trip)
                 }
-                .padding(14)
-                .background(AppTheme.Colors.cardBackground, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .stroke(BrandColor.tiffanyBlue.opacity(0.32), lineWidth: 1)
-                }
-            }
-            .buttonStyle(.plain)
 
-            // 第二行：行程地点 + 旅行地图
-            HStack(spacing: 12) {
                 BentoCompactCard(
                     title: "行程地点",
                     metric: "\(trip.places.count) 处",
@@ -424,36 +598,36 @@ struct TripDashboardView: View {
                 BentoCompactCard(
                     title: "行程地图",
                     metric: trip.places.isEmpty ? "待标记" : "路线预览",
-                    footnote: "在地图上查看全部点位",
+                    footnote: "主线导航与周边点位",
                     icon: "map.fill",
                     tint: BrandColor.landscapeTeal
                 ) {
                     TripMapView(trip: trip)
                 }
-            }
 
-            // 第三行：旅行相册（带真实缩略图预览）+ 旅行时间线
-            HStack(spacing: 12) {
                 NavigationLink {
                     PhotosListView(trip: trip)
                 } label: {
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 8) {
                         HStack {
                             Image(systemName: "photo.on.rectangle.angled")
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(BrandColor.portraitCoral)
+                                .frame(width: 30, height: 30)
+                                .background(BrandColor.portraitCoral.opacity(0.14), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                             Spacer()
                             Text("\(trip.photos.count) 张")
-                                .font(.caption.monospacedDigit().weight(.semibold))
-                                .foregroundStyle(AppTheme.Colors.secondaryText)
+                                .font(.caption.monospacedDigit().weight(.bold))
+                                .foregroundStyle(BrandColor.portraitCoral)
                         }
 
                         if trip.photos.isEmpty {
+                            Spacer(minLength: 2)
                             Text("旅行相册")
-                                .font(.headline)
+                                .font(.subheadline.weight(.bold))
                                 .foregroundStyle(.primary)
                             Text("收纳旅途样片与回忆")
-                                .font(.caption)
+                                .font(.caption2)
                                 .foregroundStyle(AppTheme.Colors.secondaryText)
                                 .lineLimit(1)
                         } else {
@@ -463,9 +637,9 @@ struct TripDashboardView: View {
                                         Image(uiImage: img)
                                             .resizable()
                                             .scaledToFill()
-                                            .frame(height: 44)
+                                            .frame(height: 36)
                                             .frame(maxWidth: .infinity)
-                                            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                                            .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
                                     }
                                 }
                             }
@@ -475,7 +649,7 @@ struct TripDashboardView: View {
                         }
                     }
                     .padding(14)
-                    .frame(maxWidth: .infinity, minHeight: 112, alignment: .topLeading)
+                    .frame(maxWidth: .infinity, minHeight: 108, alignment: .topLeading)
                     .background(AppTheme.Colors.cardBackground, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                     .overlay {
                         RoundedRectangle(cornerRadius: 18, style: .continuous)
@@ -493,46 +667,17 @@ struct TripDashboardView: View {
                 ) {
                     TripTimelineView(trip: trip)
                 }
-            }
 
-            // 第四行：旅行笔记（宽卡带最新笔记摘要）
-            NavigationLink {
-                NotesListView(trip: trip)
-            } label: {
-                HStack(spacing: 12) {
-                    Image(systemName: "note.text")
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(BrandColor.twilightIndigo)
-                        .frame(width: 40, height: 40)
-                        .background(BrandColor.twilightIndigo.opacity(0.14), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text("旅行笔记")
-                            .font(.subheadline.weight(.bold))
-                            .foregroundStyle(.primary)
-                        Text(trip.notes.first?.title.trimmedNonEmpty ?? "记录攻略心得、餐厅暗号与踩点备忘（\(trip.notes.count) 条）")
-                            .font(.caption)
-                            .foregroundStyle(AppTheme.Colors.secondaryText)
-                            .lineLimit(1)
-                    }
-
-                    Spacer()
-
-                    Text("\(trip.notes.count)")
-                        .font(.caption.monospacedDigit().weight(.semibold))
-                        .foregroundStyle(AppTheme.Colors.secondaryText)
-                    Image(systemName: "chevron.right")
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(AppTheme.Colors.secondaryText)
-                }
-                .padding(14)
-                .background(AppTheme.Colors.cardBackground, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .stroke(AppTheme.Colors.border, lineWidth: 0.75)
+                BentoCompactCard(
+                    title: "旅行笔记",
+                    metric: "\(trip.notes.count) 篇",
+                    footnote: trip.notes.first?.title.trimmedNonEmpty ?? "攻略心得与备忘",
+                    icon: "note.text",
+                    tint: BrandColor.twilightIndigo
+                ) {
+                    NotesListView(trip: trip)
                 }
             }
-            .buttonStyle(.plain)
         }
     }
 
@@ -567,14 +712,8 @@ struct TripDashboardView: View {
         return "\(start) — \(end)"
     }
 
-    private var totalSpentMinorUnits: Int {
-        trip.expenses.reduce(0) { total, expense in
-            total + expense.amountMinorUnits
-        }
-    }
-
     private var remainingBudgetMinorUnits: Int {
-        trip.budgetMinorUnits - totalSpentMinorUnits
+        trip.budgetMinorUnits - personalSpentMinorUnits
     }
 
     private var timelineItemCount: Int {
@@ -724,6 +863,182 @@ private struct BentoCompactCard<Destination: View>: View {
             }
         }
         .buttonStyle(.plain)
+    }
+}
+
+struct TripBudgetEditorSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
+
+    let trip: Trip
+    let personalSpentMinorUnits: Int
+
+    @State private var budgetText: String
+    @State private var currencyCode: String
+    @State private var saveError: String?
+    @FocusState private var isAmountFocused: Bool
+
+    init(trip: Trip, personalSpentMinorUnits: Int) {
+        self.trip = trip
+        self.personalSpentMinorUnits = personalSpentMinorUnits
+        _budgetText = State(initialValue: MoneyUtilities.inputText(fromMinorUnits: trip.budgetMinorUnits, currencyCode: trip.currencyCode))
+        _currencyCode = State(initialValue: trip.currencyCode)
+    }
+
+    private var parsedDecimal: Decimal? {
+        let trimmed = budgetText.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.isEmpty { return .zero }
+        return MoneyUtilities.decimal(fromUserInput: trimmed)
+    }
+
+    private var previewBudgetMinorUnits: Int {
+        guard let decimal = parsedDecimal, decimal >= 0 else { return 0 }
+        return MoneyUtilities.minorUnits(from: decimal, currencyCode: currencyCode)
+    }
+
+    private var validationError: String? {
+        guard let decimal = parsedDecimal else { return "请输入有效数字。" }
+        if decimal < 0 { return "预算不能为负数。" }
+        return nil
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    MoneyInputField(
+                        "个人预算",
+                        text: $budgetText,
+                        currencyCode: currencyCode,
+                        errorMessage: validationError,
+                        accessibilityLabel: "个人预算金额"
+                    )
+                    .focused($isAmountFocused)
+
+                    Picker("币种", selection: $currencyCode) {
+                        ForEach(AppPreferences.supportedCurrencyCodes, id: \.self) { code in
+                            Text(code).tag(code)
+                        }
+                    }
+                } header: {
+                    Text("个人预算设定")
+                } footer: {
+                    budgetPreviewFooter
+                }
+
+                Section("快捷调整") {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            quickStepButton(title: "-500", delta: -500)
+                            quickStepButton(title: "+500", delta: 500)
+                            quickStepButton(title: "+1000", delta: 1000)
+                            if personalSpentMinorUnits > 0 {
+                                Button {
+                                    let suggested = Int((Double(personalSpentMinorUnits) * 1.2).rounded())
+                                    let roundedHundred = ((suggested + 9999) / 10000) * 10000
+                                    budgetText = MoneyUtilities.inputText(fromMinorUnits: roundedHundred, currencyCode: currencyCode)
+                                } label: {
+                                    Text("按已花+20%")
+                                        .font(.caption.weight(.semibold))
+                                        .foregroundStyle(BrandColor.tiffanyBlue)
+                                        .padding(.horizontal, 11)
+                                        .padding(.vertical, 6)
+                                        .background(AppTheme.Colors.mintTintSurface, in: Capsule())
+                                }
+                                .buttonStyle(.plain)
+                            }
+                            Button {
+                                budgetText = "0"
+                            } label: {
+                                Text("不设限")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(.secondary)
+                                    .padding(.horizontal, 11)
+                                    .padding(.vertical, 6)
+                                    .background(AppTheme.Colors.elevatedBackground, in: Capsule())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        .padding(.vertical, 2)
+                    }
+                }
+
+                if let saveError {
+                    Section {
+                        Label(saveError, systemImage: "exclamationmark.triangle")
+                            .foregroundStyle(BrandColor.portraitCoral)
+                    }
+                }
+            }
+            .navigationTitle("编辑个人预算")
+            .navigationBarTitleDisplayMode(.inline)
+            .scrollContentBackground(.hidden)
+            .background(AppTheme.Colors.screenBackground)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("取消") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("保存") { saveBudget() }
+                        .fontWeight(.bold)
+                        .disabled(validationError != nil)
+                }
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("完成") { isAmountFocused = false }
+                }
+            }
+            .onAppear {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                    isAmountFocused = true
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+    }
+
+    @ViewBuilder
+    private var budgetPreviewFooter: some View {
+        let spentText = AppTheme.Currency.formatted(minorUnits: personalSpentMinorUnits, currencyCode: currencyCode)
+        if previewBudgetMinorUnits > 0 {
+            let diff = previewBudgetMinorUnits - personalSpentMinorUnits
+            let pct = Int((Double(personalSpentMinorUnits) / Double(previewBudgetMinorUnits) * 100).rounded())
+            let diffText = AppTheme.Currency.formatted(minorUnits: abs(diff), currencyCode: currencyCode)
+            Text("当前我的已花 \(spentText) · 调整后\(diff >= 0 ? "剩余 \(diffText)" : "超支 \(diffText)")（\(pct)%）")
+                .foregroundStyle(diff >= 0 ? BrandColor.tiffanyBlue : BrandColor.portraitCoral)
+        } else {
+            Text("当前我的已花 \(spentText) · 设为 0 表示不限制预算进度条。")
+        }
+    }
+
+    private func quickStepButton(title: String, delta: Int) -> some View {
+        Button {
+            let currentMajor = NSDecimalNumber(decimal: parsedDecimal ?? 0).doubleValue
+            let nextMajor = max(0, currentMajor + Double(delta))
+            let nextMinor = MoneyUtilities.minorUnits(from: Decimal(nextMajor), currencyCode: currencyCode)
+            budgetText = MoneyUtilities.inputText(fromMinorUnits: nextMinor, currencyCode: currencyCode)
+        } label: {
+            Text(title)
+                .font(.caption.monospacedDigit().weight(.semibold))
+                .foregroundStyle(.primary)
+                .padding(.horizontal, 11)
+                .padding(.vertical, 6)
+                .background(AppTheme.Colors.elevatedBackground, in: Capsule())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func saveBudget() {
+        guard validationError == nil else { return }
+        trip.budgetMinorUnits = previewBudgetMinorUnits
+        trip.currencyCode = currencyCode
+        trip.updatedAt = .now
+        do {
+            try modelContext.save()
+            dismiss()
+        } catch {
+            saveError = "预算保存失败，请稍后重试。"
+        }
     }
 }
 

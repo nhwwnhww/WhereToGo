@@ -20,7 +20,173 @@ struct SettlementTransfer: Identifiable {
     let amountMinorUnits: Int
 }
 
+enum ExpenseDisplayScope: String, CaseIterable, Identifiable {
+    case personal
+    case team
+
+    static let storageKey = "qunaer.expense.displayScope"
+
+    var id: String { rawValue }
+
+    var shortLabel: String {
+        switch self {
+        case .personal: "我的花费"
+        case .team: "团队总计"
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .personal: "person.fill"
+        case .team: "person.3.fill"
+        }
+    }
+}
+
+struct ExpenseShareSummary {
+    let personalMinorUnits: Int
+    let teamMinorUnits: Int
+    let isShared: Bool
+    let participantCount: Int
+    let isInferredFromNotes: Bool
+
+    func amountMinorUnits(for scope: ExpenseDisplayScope) -> Int {
+        switch scope {
+        case .personal: personalMinorUnits
+        case .team: teamMinorUnits
+        }
+    }
+}
+
 enum SplitSettlementService {
+    /// 计算单笔消费在「我的花费」与「团队总计」两个视角下的金额。
+    /// 优先使用 SwiftData 中的 `ExpenseSplit` 精确分账；若尚未建分账记录，则自动识别备注/标题中的团队人数（如“5人团队”）。
+    static func resolveShare(
+        for expense: Expense,
+        members: [TripMember],
+        splits: [ExpenseSplit]
+    ) -> ExpenseShareSummary {
+        let teamTotal = expense.amountMinorUnits
+        let expenseSplits = splits.filter { $0.expenseID == expense.id }
+
+        if !expenseSplits.isEmpty {
+            let selfMemberID = members.first(where: { $0.isSelf })?.id ?? members.first?.id
+            if let selfMemberID {
+                let myShare = expenseSplits
+                    .filter { $0.memberID == selfMemberID }
+                    .reduce(0) { $0 + $1.shareMinorUnits }
+                let count = max(expenseSplits.count, 1)
+                let isShared = count > 1 || myShare != teamTotal
+                return ExpenseShareSummary(
+                    personalMinorUnits: myShare,
+                    teamMinorUnits: teamTotal,
+                    isShared: isShared,
+                    participantCount: count,
+                    isInferredFromNotes: false
+                )
+            } else {
+                let count = max(expenseSplits.count, 1)
+                let share = Int((Double(teamTotal) / Double(count)).rounded())
+                return ExpenseShareSummary(
+                    personalMinorUnits: share,
+                    teamMinorUnits: teamTotal,
+                    isShared: count > 1,
+                    participantCount: count,
+                    isInferredFromNotes: false
+                )
+            }
+        }
+
+        // 无显式 ExpenseSplit 时，从备注与标题智能识别（兼容云端导入账单与历史账单）
+        let combinedText = "\(expense.notes) \(expense.title)"
+        let hasTeamCue = combinedText.contains("团队")
+            || combinedText.contains("人均")
+            || combinedText.contains("均摊")
+            || combinedText.contains("平摊")
+            || combinedText.localizedCaseInsensitiveContains("AA")
+
+        if combinedText.contains("个人") && !hasTeamCue {
+            return ExpenseShareSummary(
+                personalMinorUnits: teamTotal,
+                teamMinorUnits: teamTotal,
+                isShared: false,
+                participantCount: 1,
+                isInferredFromNotes: false
+            )
+        }
+
+        if let parsedCount = extractHeadcount(from: combinedText), parsedCount >= 2 {
+            let share = Int((Double(teamTotal) / Double(parsedCount)).rounded())
+            return ExpenseShareSummary(
+                personalMinorUnits: share,
+                teamMinorUnits: teamTotal,
+                isShared: true,
+                participantCount: parsedCount,
+                isInferredFromNotes: true
+            )
+        }
+
+        if hasTeamCue && members.count >= 2 {
+            let count = members.count
+            let share = Int((Double(teamTotal) / Double(count)).rounded())
+            return ExpenseShareSummary(
+                personalMinorUnits: share,
+                teamMinorUnits: teamTotal,
+                isShared: true,
+                participantCount: count,
+                isInferredFromNotes: true
+            )
+        }
+
+        return ExpenseShareSummary(
+            personalMinorUnits: teamTotal,
+            teamMinorUnits: teamTotal,
+            isShared: false,
+            participantCount: 1,
+            isInferredFromNotes: false
+        )
+    }
+
+    static func totalMinorUnits(
+        for expenses: [Expense],
+        scope: ExpenseDisplayScope,
+        members: [TripMember],
+        splits: [ExpenseSplit]
+    ) -> Int {
+        expenses.reduce(0) { total, expense in
+            total + resolveShare(for: expense, members: members, splits: splits).amountMinorUnits(for: scope)
+        }
+    }
+
+    static func effectiveGroupSize(
+        expenses: [Expense],
+        members: [TripMember],
+        splits: [ExpenseSplit]
+    ) -> Int {
+        let maxFromExpenses = expenses
+            .map { resolveShare(for: $0, members: members, splits: splits).participantCount }
+            .max() ?? 1
+        return max(members.count, maxFromExpenses, 1)
+    }
+
+    private static func extractHeadcount(from text: String) -> Int? {
+        let patterns = [
+            #"(\d+)\s*人(?:团队|同行|均摊|平摊|份|AA|aa|总价|合)"#,
+            #"(\d+)\s*(?:成人|位|人)"#
+        ]
+        for pattern in patterns {
+            guard let regex = try? NSRegularExpression(pattern: pattern) else { continue }
+            let nsRange = NSRange(text.startIndex..<text.endIndex, in: text)
+            if let match = regex.firstMatch(in: text, range: nsRange),
+               let range = Range(match.range(at: 1), in: text),
+               let value = Int(text[range]),
+               value >= 2, value <= 30 {
+                return value
+            }
+        }
+        return nil
+    }
+
     /// 将总金额均摊给参与者，余数按 1 分（minor unit）分配给前几位，保证总和严丝合缝。
     static func equalShares(totalMinorUnits: Int, memberIDs: [UUID]) -> [UUID: Int] {
         guard !memberIDs.isEmpty, totalMinorUnits > 0 else { return [:] }

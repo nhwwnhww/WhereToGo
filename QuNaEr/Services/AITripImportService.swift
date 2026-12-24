@@ -59,6 +59,8 @@ struct ImportedExpense: Codable, Identifiable {
     var currencyCode: String?
     var category: String? // transport, fuel, accommodation, food, ticket, shopping, other
     var date: String?
+    var splitMode: String? // personal, equal
+    var splitCount: Int?
     var notes: String?
 }
 
@@ -409,34 +411,13 @@ enum AITripImportService {
             addedNotes += 1
         }
 
-        // 4. 增量导入预付账单
-        var existingExpenseKeys = Set(targetTrip.expenses.map { "\($0.title.lowercased())-\($0.amountMinorUnits)" })
-        var addedExpenses = 0
-        for item in finalPackage.expenses ?? [] {
-            let expCurrency = (item.currencyCode?.uppercased()).flatMap { $0.isEmpty ? nil : $0 } ?? currency
-            let minor = AppTheme.Currency.minorUnits(from: Decimal(item.amount), currencyCode: expCurrency)
-            let key = "\(item.title.lowercased())-\(minor)"
-            guard minor > 0, !existingExpenseKeys.contains(key) else { continue }
-            existingExpenseKeys.insert(key)
-
-            let expense = Expense(
-                title: item.title,
-                amountMinorUnits: minor,
-                currencyCode: expCurrency,
-                category: mapExpenseCategory(item.category),
-                paidAt: item.date.flatMap(parseISODate) ?? startDate,
-                notes: item.notes ?? ""
-            )
-            targetTrip.expenses.append(expense)
-            addedExpenses += 1
-        }
-
-        // 5. 增量导入同行成员（供多人 AA / 拼车分账使用）
+        // 4. 增量导入同行成员（先导入成员，便于随后为团队账单自动建立 AA 分账记录）
         let tripUUID = targetTrip.id
-        let existingMembers = (try? modelContext.fetch(
+        var tripMembers = (try? modelContext.fetch(
             FetchDescriptor<TripMember>(predicate: #Predicate { $0.tripID == tripUUID })
         )) ?? []
-        var existingMemberNames = Set(existingMembers.map { $0.name.lowercased().trimmingCharacters(in: .whitespacesAndNewlines) })
+        let hadMembersBefore = !tripMembers.isEmpty
+        var existingMemberNames = Set(tripMembers.map { $0.name.lowercased().trimmingCharacters(in: .whitespacesAndNewlines) })
         var addedMembers = 0
         for (idx, rawName) in (finalPackage.members ?? []).enumerated() {
             let trimmed = rawName.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -447,10 +428,71 @@ enum AITripImportService {
             let member = TripMember(
                 tripID: tripUUID,
                 name: trimmed,
-                isSelf: idx == 0 && existingMembers.isEmpty
+                isSelf: idx == 0 && !hadMembersBefore
             )
             modelContext.insert(member)
+            tripMembers.append(member)
             addedMembers += 1
+        }
+
+        // 5. 增量导入预付账单，并为标明团队分摊的账单自动补齐 ExpenseSplit 记录
+        let existingSplits = (try? modelContext.fetch(
+            FetchDescriptor<ExpenseSplit>(predicate: #Predicate { $0.tripID == tripUUID })
+        )) ?? []
+        var expenseIDsWithSplits = Set(existingSplits.map(\.expenseID))
+        var existingExpenseByKey: [String: Expense] = Dictionary(
+            targetTrip.expenses.map { ("\($0.title.lowercased())-\($0.amountMinorUnits)", $0) },
+            uniquingKeysWith: { first, _ in first }
+        )
+        var addedExpenses = 0
+        let selfMember = tripMembers.first(where: { $0.isSelf }) ?? tripMembers.first
+
+        for item in finalPackage.expenses ?? [] {
+            let expCurrency = (item.currencyCode?.uppercased()).flatMap { $0.isEmpty ? nil : $0 } ?? currency
+            let minor = AppTheme.Currency.minorUnits(from: Decimal(item.amount), currencyCode: expCurrency)
+            let key = "\(item.title.lowercased())-\(minor)"
+            guard minor > 0 else { continue }
+
+            let expense: Expense
+            if let existing = existingExpenseByKey[key] {
+                expense = existing
+            } else {
+                let created = Expense(
+                    title: item.title,
+                    amountMinorUnits: minor,
+                    currencyCode: expCurrency,
+                    category: mapExpenseCategory(item.category),
+                    paidAt: item.date.flatMap(parseISODate) ?? startDate,
+                    notes: item.notes ?? ""
+                )
+                targetTrip.expenses.append(created)
+                existingExpenseByKey[key] = created
+                expense = created
+                addedExpenses += 1
+            }
+
+            // 自动生成多人 AA 分账（仅当该笔账单尚无分账且声明了 equal / 多人时）
+            let wantsEqualSplit = item.splitMode?.lowercased() == "equal" || (item.splitCount ?? 1) > 1
+            if wantsEqualSplit, !expenseIDsWithSplits.contains(expense.id), let payer = selfMember, tripMembers.count >= 2 {
+                let desiredCount = min(max(item.splitCount ?? tripMembers.count, 2), tripMembers.count)
+                let participants = Array(tripMembers.prefix(desiredCount))
+                let shares = SplitSettlementService.equalShares(totalMinorUnits: minor, memberIDs: participants.map(\.id))
+                for participant in participants {
+                    if let share = shares[participant.id] {
+                        modelContext.insert(
+                            ExpenseSplit(
+                                expenseID: expense.id,
+                                tripID: tripUUID,
+                                payerMemberID: payer.id,
+                                memberID: participant.id,
+                                shareMinorUnits: share,
+                                splitMode: .equal
+                            )
+                        )
+                    }
+                }
+                expenseIDsWithSplits.insert(expense.id)
+            }
         }
 
         try modelContext.save()

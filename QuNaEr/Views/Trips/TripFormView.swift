@@ -52,7 +52,7 @@ struct TripFormView: View {
 
     var body: some View {
         Form {
-            Section("Trip") {
+            Section("旅行信息") {
                 TextField("旅行名称", text: $name)
                     .textInputAutocapitalization(.words)
                     .focused($focusedField, equals: .name)
@@ -66,18 +66,18 @@ struct TripFormView: View {
                     .onSubmit { focusedField = .budget }
             }
 
-            Section("Dates") {
+            Section("起止日期") {
                 DatePicker("开始日期", selection: $startDate, displayedComponents: .date)
                 DatePicker("结束日期", selection: $endDate, displayedComponents: .date)
             }
 
-            Section("Budget") {
+            Section("个人预算") {
                 MoneyInputField(
-                    "总预算",
+                    "个人预算",
                     text: $budgetText,
                     currencyCode: currencyCode,
                     errorMessage: budgetValidationMessage,
-                    accessibilityLabel: "总预算金额"
+                    accessibilityLabel: "个人预算金额"
                 )
                     .focused($focusedField, equals: .budget)
 
@@ -113,14 +113,14 @@ struct TripFormView: View {
         }
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button("Cancel") {
+                Button("取消") {
                     dismiss()
                 }
                 .accessibilityLabel("取消编辑旅行")
             }
 
             ToolbarItem(placement: .confirmationAction) {
-                Button("Save") {
+                Button("保存") {
                     save()
                 }
                 .disabled(!canSave)
@@ -129,7 +129,7 @@ struct TripFormView: View {
 
             ToolbarItemGroup(placement: .keyboard) {
                 Spacer()
-                Button("Done") {
+                Button("完成") {
                     focusedField = nil
                 }
                 .accessibilityLabel("收起键盘")
@@ -140,9 +140,9 @@ struct TripFormView: View {
     private var navigationTitle: String {
         switch mode {
         case .create:
-            "New Trip"
+            "新建旅行"
         case .edit:
-            "Edit Trip"
+            "编辑旅行"
         }
     }
 

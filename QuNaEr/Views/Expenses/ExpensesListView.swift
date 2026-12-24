@@ -6,9 +6,13 @@ struct ExpensesListView: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var allMembers: [TripMember]
     @Query private var allSplits: [ExpenseSplit]
+    @AppStorage(ExpenseDisplayScope.storageKey) private var displayScopeRaw: String = ExpenseDisplayScope.personal.rawValue
 
     @State private var activeFormSheet: ExpenseFormLaunch?
     @State private var editingExpense: Expense?
+    @State private var triagingExpense: Expense?
+    @State private var showingApplePayGuide = false
+    @State private var showingBudgetEditor = false
     @State private var exportShareItem: ExportShareItem?
     @State private var exportErrorMessage: String?
     @State private var deleteErrorMessage: String?
@@ -17,6 +21,10 @@ struct ExpensesListView: View {
     @State private var selectedDateRangeFilter: ExpenseDateRangeFilter = .all
 
     let trip: Trip
+
+    private var displayScope: ExpenseDisplayScope {
+        ExpenseDisplayScope(rawValue: displayScopeRaw) ?? .personal
+    }
 
     private var tripMembers: [TripMember] {
         allMembers.filter { $0.tripID == trip.id }
@@ -39,6 +47,10 @@ struct ExpensesListView: View {
         Dictionary(grouping: tripSplits, by: \.expenseID)
     }
 
+    private var pendingTriageExpenses: [Expense] {
+        sortedExpenses.filter { $0.needsTriage }
+    }
+
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
             Group {
@@ -57,6 +69,15 @@ struct ExpensesListView: View {
         .searchable(text: $searchText, prompt: "搜索商户、标题或备注")
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
+                Button {
+                    showingApplePayGuide = true
+                } label: {
+                    Image(systemName: "creditcard.and.123")
+                        .foregroundStyle(BrandColor.tiffanyBlue)
+                        .accessibilityTapTarget()
+                }
+                .accessibilityLabel("Apple Pay 自动记账配置")
+
                 Button {
                     exportExpensesCSV()
                 } label: {
@@ -91,6 +112,25 @@ struct ExpensesListView: View {
             NavigationStack {
                 ExpenseFormView(mode: .edit(expense))
             }
+        }
+        .sheet(item: $triagingExpense) { expense in
+            ExpenseTriageSheet(
+                expense: expense,
+                trip: trip,
+                members: tripMembers,
+                existingSplits: tripSplits
+            )
+        }
+        .sheet(isPresented: $showingApplePayGuide) {
+            ApplePayAutomationGuideSheet {
+                simulateApplePayCapture()
+            }
+        }
+        .sheet(isPresented: $showingBudgetEditor) {
+            TripBudgetEditorSheet(
+                trip: trip,
+                personalSpentMinorUnits: personalSpentMinorUnits
+            )
         }
         .sheet(item: $exportShareItem) { item in
             ActivityShareSheet(activityItems: [item.url])
@@ -139,18 +179,67 @@ struct ExpensesListView: View {
     }
 
     private var heroBudgetCard: some View {
-        let totalSpent = totalSpentMinorUnits
+        let personalSpent = personalSpentMinorUnits
+        let teamSpent = teamSpentMinorUnits
         let budget = trip.budgetMinorUnits
-        let ratio = budget > 0 ? min(Double(totalSpent) / Double(budget), 1.0) : 0
-        let isOverBudget = budget > 0 && totalSpent > budget
+        let ratio = budget > 0 ? min(Double(personalSpent) / Double(budget), 1.0) : 0
+        let isOverBudget = budget > 0 && personalSpent > budget
         let dailyAvg = dailyAverageMinorUnits
+        let isFiltered = selectedCategoryFilter != .all || selectedDateRangeFilter != .all || !trimmedSearchText.isEmpty
 
         return VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 8) {
+                HStack(spacing: 2) {
+                    ForEach(ExpenseDisplayScope.allCases) { scope in
+                        let isSelected = displayScope == scope
+                        Button {
+                            withAnimation(.spring(response: 0.28, dampingFraction: 0.85)) {
+                                displayScopeRaw = scope.rawValue
+                            }
+                        } label: {
+                            HStack(spacing: 4) {
+                                Image(systemName: scope.systemImage)
+                                    .font(.system(size: 10, weight: .bold))
+                                Text(scope == .team && groupSize > 1 ? "团队总计·\(groupSize)人" : scope.shortLabel)
+                                    .font(.caption2.weight(.bold))
+                            }
+                            .foregroundStyle(isSelected ? BrandColor.deepGraphite : .white.opacity(0.85))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 5)
+                            .background(
+                                isSelected ? Color.white : Color.clear,
+                                in: Capsule()
+                            )
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(3)
+                .background(.white.opacity(0.18), in: Capsule())
+
+                Spacer(minLength: 4)
+
+                if teamSpent != personalSpent || groupSize > 1 {
+                    Text(
+                        displayScope == .personal
+                            ? "团队 \(formattedTripMoney(teamSpent))"
+                            : "我的 \(formattedTripMoney(personalSpent))"
+                    )
+                    .font(.caption2.monospacedDigit().weight(.semibold))
+                    .foregroundStyle(.white.opacity(0.9))
+                    .lineLimit(1)
+                }
+            }
+
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(selectedCategoryFilter == .all && selectedDateRangeFilter == .all ? "行程总支出" : "当前筛选支出")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.white.opacity(0.82))
+                    Text(
+                        isFiltered
+                            ? (displayScope == .personal ? "当前筛选 · 我的花费" : "当前筛选 · 团队总计")
+                            : (displayScope == .personal ? "我的总花费" : "团队总花费（\(groupSize)人）")
+                    )
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.white.opacity(0.84))
 
                     Text(formattedTripMoney(filteredSpentMinorUnits))
                         .font(.system(size: 30, weight: .bold, design: .rounded))
@@ -162,7 +251,7 @@ struct ExpensesListView: View {
                 Spacer()
 
                 VStack(alignment: .trailing, spacing: 4) {
-                    Text("日均开销")
+                    Text(displayScope == .personal ? "我的日均" : "团队日均")
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(.white.opacity(0.78))
                     Text(formattedTripMoney(dailyAvg))
@@ -186,16 +275,40 @@ struct ExpensesListView: View {
                     .frame(height: 8)
 
                     HStack {
-                        let remaining = budget - totalSpent
-                        Text(isOverBudget ? "已超支 \(formattedTripMoney(abs(remaining)))" : "剩余预算 \(formattedTripMoney(remaining))")
+                        let remaining = budget - personalSpent
+                        Text(isOverBudget ? "我的预算已超支 \(formattedTripMoney(abs(remaining)))" : "我的剩余预算 \(formattedTripMoney(remaining))")
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(.white.opacity(0.92))
                         Spacer()
-                        Text("预算 \(formattedTripMoney(budget)) · \(Int((Double(totalSpent) / Double(budget) * 100).rounded()))%")
-                            .font(.caption2.weight(.medium))
-                            .foregroundStyle(.white.opacity(0.82))
+                        Button {
+                            showingBudgetEditor = true
+                        } label: {
+                            HStack(spacing: 4) {
+                                Text("预算 \(formattedTripMoney(budget)) · \(Int((Double(personalSpent) / Double(budget) * 100).rounded()))%")
+                                    .font(.caption2.weight(.medium))
+                                Image(systemName: "pencil")
+                                    .font(.system(size: 10, weight: .bold))
+                            }
+                            .foregroundStyle(.white.opacity(0.92))
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 3)
+                            .background(.white.opacity(0.16), in: Capsule())
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
+            } else {
+                Button {
+                    showingBudgetEditor = true
+                } label: {
+                    Label("设定个人预算", systemImage: "slider.horizontal.3")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.white.opacity(0.92))
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(.white.opacity(0.18), in: Capsule())
+                }
+                .buttonStyle(.plain)
             }
 
             HStack(spacing: 10) {
@@ -244,6 +357,10 @@ struct ExpensesListView: View {
             VStack(spacing: AppTheme.Spacing.large) {
                 heroBudgetCard
 
+                if !pendingTriageExpenses.isEmpty {
+                    pendingTriageCard
+                }
+
                 EmptyStateView(
                     title: "还没有消费记录",
                     message: "点右下角「拍小票」自动识别金额，或「记一笔」支持 AA 均摊与拼车油费分账。",
@@ -265,6 +382,13 @@ struct ExpensesListView: View {
                 .listRowInsets(EdgeInsets(top: 10, leading: 16, bottom: 8, trailing: 16))
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
+
+            if !pendingTriageExpenses.isEmpty {
+                pendingTriageCard
+                    .listRowInsets(EdgeInsets(top: 2, leading: 16, bottom: 8, trailing: 16))
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+            }
 
             categoryChipsBar
                 .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 8, trailing: 0))
@@ -290,7 +414,9 @@ struct ExpensesListView: View {
                                 ExpenseRowCard(
                                     expense: expense,
                                     splits: splitsByExpenseID[expense.id] ?? [],
-                                    memberNameByID: memberNameByID
+                                    memberNameByID: memberNameByID,
+                                    displayScope: displayScope,
+                                    shareSummary: shareSummary(for: expense)
                                 )
                             }
                             .buttonStyle(.plain)
@@ -319,7 +445,7 @@ struct ExpensesListView: View {
                                 .font(.subheadline.weight(.bold))
                                 .foregroundStyle(.primary)
                             Spacer()
-                            Text("小计 \(formattedTripMoney(dayGroup.subtotalMinorUnits))")
+                            Text("\(displayScope == .personal ? "我的小计" : "团队小计") \(formattedTripMoney(dayGroup.subtotalMinorUnits))")
                                 .font(.caption.weight(.semibold).monospacedDigit())
                                 .foregroundStyle(.secondary)
                         }
@@ -403,6 +529,14 @@ struct ExpensesListView: View {
         }
     }
 
+    private func shareSummary(for expense: Expense) -> ExpenseShareSummary {
+        SplitSettlementService.resolveShare(for: expense, members: tripMembers, splits: tripSplits)
+    }
+
+    private var groupSize: Int {
+        SplitSettlementService.effectiveGroupSize(expenses: trip.expenses, members: tripMembers, splits: tripSplits)
+    }
+
     private var groupedByDay: [DailyExpenseGroup] {
         let calendar = Calendar.current
         let grouped = Dictionary(grouping: filteredExpenses) { expense in
@@ -410,7 +544,7 @@ struct ExpensesListView: View {
         }
         return grouped.map { day, items in
             let sorted = items.sorted { $0.paidAt > $1.paidAt }
-            let subtotal = sorted.reduce(0) { $0 + $1.amountMinorUnits }
+            let subtotal = sorted.reduce(0) { $0 + shareSummary(for: $1).amountMinorUnits(for: displayScope) }
             return DailyExpenseGroup(date: day, expenses: sorted, subtotalMinorUnits: subtotal)
         }
         .sorted { $0.date > $1.date }
@@ -428,12 +562,20 @@ struct ExpensesListView: View {
         trip.expenses.sorted { $0.paidAt > $1.paidAt }
     }
 
+    private var personalSpentMinorUnits: Int {
+        SplitSettlementService.totalMinorUnits(for: trip.expenses, scope: .personal, members: tripMembers, splits: tripSplits)
+    }
+
+    private var teamSpentMinorUnits: Int {
+        SplitSettlementService.totalMinorUnits(for: trip.expenses, scope: .team, members: tripMembers, splits: tripSplits)
+    }
+
     private var totalSpentMinorUnits: Int {
-        trip.expenses.reduce(0) { $0 + $1.amountMinorUnits }
+        displayScope == .personal ? personalSpentMinorUnits : teamSpentMinorUnits
     }
 
     private var filteredSpentMinorUnits: Int {
-        filteredExpenses.reduce(0) { $0 + $1.amountMinorUnits }
+        filteredExpenses.reduce(0) { $0 + shareSummary(for: $1).amountMinorUnits(for: displayScope) }
     }
 
     private var dailyAverageMinorUnits: Int {
@@ -494,6 +636,83 @@ struct ExpensesListView: View {
         Binding(get: { deleteErrorMessage != nil }, set: { if !$0 { deleteErrorMessage = nil } })
     }
 
+    private var pendingTriageCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Label("Apple Pay 待归账（\(pendingTriageExpenses.count) 笔）", systemImage: "sparkles.rectangle.stack.fill")
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(BrandColor.tiffanyBlue)
+                Spacer()
+                Text("点一下一句话分账")
+                    .font(.caption2)
+                    .foregroundStyle(AppTheme.Colors.secondaryText)
+            }
+
+            ForEach(pendingTriageExpenses.prefix(4)) { item in
+                Button {
+                    triagingExpense = item
+                } label: {
+                    HStack(spacing: 10) {
+                        Image(systemName: item.sourceTag == "apple_pay" ? "applelogo" : "creditcard")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(BrandColor.tiffanyBlue)
+                            .frame(width: 28, height: 28)
+                            .background(AppTheme.Colors.mintTintSurface, in: Circle())
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(item.title)
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(.primary)
+                                .lineLimit(1)
+                            Text(item.paidAt.formatted(.dateTime.month().day().hour().minute()))
+                                .font(.caption2)
+                                .foregroundStyle(AppTheme.Colors.secondaryText)
+                        }
+
+                        Spacer()
+
+                        Text(AppTheme.Currency.formatted(minorUnits: item.amountMinorUnits, currencyCode: item.currencyCode))
+                            .font(.subheadline.monospacedDigit().weight(.bold))
+                            .foregroundStyle(.primary)
+
+                        Text("归账")
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 4)
+                            .background(BrandColor.tiffanyBlue, in: Capsule())
+                    }
+                    .padding(10)
+                    .background(AppTheme.Colors.elevatedBackground, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(14)
+        .background(AppTheme.Colors.cardBackground, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .stroke(BrandColor.tiffanyBlue.opacity(0.45), lineWidth: 1)
+        }
+    }
+
+    private func simulateApplePayCapture() {
+        let sample = Expense(
+            title: "Woolworths Hobart",
+            amountMinorUnits: 8640,
+            currencyCode: trip.currencyCode,
+            category: .food,
+            paidAt: .now,
+            notes: "Apple Pay 自动记录 · 模拟测试",
+            sourceTag: "apple_pay",
+            needsTriage: true
+        )
+        trip.expenses.append(sample)
+        trip.updatedAt = .now
+        try? modelContext.save()
+        triagingExpense = sample
+    }
+
     private func exportExpensesCSV() {
         do {
             let url = try ExportService.exportExpensesCSV(for: trip)
@@ -535,15 +754,39 @@ private struct ExpenseRowCard: View {
     let expense: Expense
     let splits: [ExpenseSplit]
     let memberNameByID: [UUID: String]
+    let displayScope: ExpenseDisplayScope
+    let shareSummary: ExpenseShareSummary
 
     private var hasReceipt: Bool {
         !(expense.receiptImageFileName ?? "").isEmpty
     }
 
     private var splitSummaryText: String? {
-        guard !splits.isEmpty, let first = splits.first else { return nil }
-        let payerName = memberNameByID[first.payerMemberID] ?? "成员"
-        return "\(first.splitMode.displayName) · \(splits.count)人 · \(payerName)垫付"
+        if !splits.isEmpty, let first = splits.first {
+            let payerName = memberNameByID[first.payerMemberID] ?? "成员"
+            return "\(first.splitMode.displayName) · \(splits.count)人 · \(payerName)垫付"
+        }
+        if shareSummary.isShared {
+            return "\(shareSummary.participantCount)人团队 AA"
+        }
+        return nil
+    }
+
+    private var primaryMinorUnits: Int {
+        shareSummary.amountMinorUnits(for: displayScope)
+    }
+
+    private var secondaryAmountHint: String? {
+        if shareSummary.isShared {
+            if displayScope == .personal {
+                let teamText = AppTheme.Currency.formatted(minorUnits: shareSummary.teamMinorUnits, currencyCode: expense.currencyCode)
+                return "总价 \(teamText) · \(shareSummary.participantCount)人"
+            } else {
+                let myText = AppTheme.Currency.formatted(minorUnits: shareSummary.personalMinorUnits, currencyCode: expense.currencyCode)
+                return "我摊 \(myText) · \(shareSummary.participantCount)人"
+            }
+        }
+        return displayScope == .team ? "个人花费" : nil
     }
 
     var body: some View {
@@ -594,14 +837,21 @@ private struct ExpenseRowCard: View {
                 Spacer(minLength: 6)
 
                 VStack(alignment: .trailing, spacing: 3) {
-                    Text(AppTheme.Currency.formatted(minorUnits: expense.amountMinorUnits, currencyCode: expense.currencyCode))
+                    Text(AppTheme.Currency.formatted(minorUnits: primaryMinorUnits, currencyCode: expense.currencyCode))
                         .font(.subheadline.weight(.bold).monospacedDigit())
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(displayScope == .personal && shareSummary.isShared ? BrandColor.tiffanyBlue : .primary)
                         .lineLimit(1)
 
-                    Text(expense.paidAt.formatted(.dateTime.hour().minute()))
-                        .font(.caption2)
-                        .foregroundStyle(.tertiary)
+                    if let secondaryAmountHint {
+                        Text(secondaryAmountHint)
+                            .font(.caption2.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    } else {
+                        Text(expense.paidAt.formatted(.dateTime.hour().minute()))
+                            .font(.caption2)
+                            .foregroundStyle(.tertiary)
+                    }
                 }
             }
         }

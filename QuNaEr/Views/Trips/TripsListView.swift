@@ -4,7 +4,10 @@ import SwiftUI
 struct TripsListView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \Trip.startDate, order: .forward) private var trips: [Trip]
+    @Query private var allMembers: [TripMember]
+    @Query private var allSplits: [ExpenseSplit]
     @State private var path: [TripsRoute] = []
+    @State private var budgetEditingTrip: Trip?
     @State private var editingTrip: Trip?
     @State private var showingAIImport = false
     @State private var cloudConfig: CloudInboxConfig = CloudTripInboxService.loadConfig()
@@ -60,6 +63,12 @@ struct TripsListView: View {
                 NavigationStack {
                     TripFormView(mode: .edit(trip))
                 }
+            }
+            .sheet(item: $budgetEditingTrip) { trip in
+                TripBudgetEditorSheet(
+                    trip: trip,
+                    personalSpentMinorUnits: personalSpentMinorUnits(for: trip)
+                )
             }
             .sheet(isPresented: $showingAIImport, onDismiss: {
                 refreshCloudState()
@@ -151,8 +160,10 @@ struct TripsListView: View {
                 ForEach(trips) { trip in
                     EditorialTripCard(
                         trip: trip,
+                        personalSpentMinorUnits: personalSpentMinorUnits(for: trip),
                         onOpen: { path.append(.dashboard(trip.id)) },
-                        onEdit: { editingTrip = trip }
+                        onEdit: { editingTrip = trip },
+                        onEditBudget: { budgetEditingTrip = trip }
                     )
                     .listRowInsets(EdgeInsets(top: 7, leading: 16, bottom: 7, trailing: 16))
                     .listRowSeparator(.hidden)
@@ -389,6 +400,17 @@ struct TripsListView: View {
         )
     }
 
+    private func personalSpentMinorUnits(for trip: Trip) -> Int {
+        let members = allMembers.filter { $0.tripID == trip.id }
+        let splits = allSplits.filter { $0.tripID == trip.id }
+        return SplitSettlementService.totalMinorUnits(
+            for: trip.expenses,
+            scope: .personal,
+            members: members,
+            splits: splits
+        )
+    }
+
     private func imageFileNames(in trips: [Trip]) -> [String] {
         trips.flatMap { trip in
             trip.photos.map(\.imageFileName)
@@ -406,8 +428,10 @@ private enum TripsRoute: Hashable {
 
 private struct EditorialTripCard: View {
     let trip: Trip
+    let personalSpentMinorUnits: Int
     let onOpen: () -> Void
     let onEdit: () -> Void
+    let onEditBudget: () -> Void
 
     private var statusPresentation: TripStatusPresentation {
         TripStatusFormatter.presentation(for: trip)
@@ -425,11 +449,26 @@ private struct EditorialTripCard: View {
 
     private var budgetProgress: Double {
         guard trip.budgetMinorUnits > 0 else { return 0 }
-        return min(1.0, Double(trip.totalSpentMinorUnits) / Double(trip.budgetMinorUnits))
+        return min(1.0, Double(personalSpentMinorUnits) / Double(trip.budgetMinorUnits))
     }
 
     private var isOverBudget: Bool {
-        trip.budgetMinorUnits > 0 && trip.totalSpentMinorUnits > trip.budgetMinorUnits
+        trip.budgetMinorUnits > 0 && personalSpentMinorUnits > trip.budgetMinorUnits
+    }
+
+    private var personalBudgetDisplayText: String {
+        let spentText = AppTheme.Currency.formatted(
+            minorUnits: personalSpentMinorUnits,
+            currencyCode: trip.currencyCode
+        )
+        guard trip.budgetMinorUnits > 0 else {
+            return "我的 \(spentText)"
+        }
+        let budgetText = AppTheme.Currency.formatted(
+            minorUnits: trip.budgetMinorUnits,
+            currencyCode: trip.currencyCode
+        )
+        return "我的 \(spentText) / \(budgetText)"
     }
 
     var body: some View {
@@ -523,16 +562,25 @@ private struct EditorialTripCard: View {
             .contentShape(Rectangle())
             .onTapGesture(perform: onOpen)
 
-            // 下半部分信息与预算进度区
+            // 下半部分信息与个人预算进度区
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
                     Label(dateRangeText, systemImage: "calendar")
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(AppTheme.Colors.secondaryText)
                     Spacer()
-                    Text(trip.budgetDisplayText)
-                        .font(.caption.monospacedDigit().weight(.semibold))
-                        .foregroundStyle(isOverBudget ? BrandColor.portraitCoral : .primary)
+                    Button(action: onEditBudget) {
+                        HStack(spacing: 4) {
+                            Text(personalBudgetDisplayText)
+                                .font(.caption.monospacedDigit().weight(.semibold))
+                                .foregroundStyle(isOverBudget ? BrandColor.portraitCoral : .primary)
+                            Image(systemName: "pencil")
+                                .font(.system(size: 10, weight: .semibold))
+                                .foregroundStyle(BrandColor.tiffanyBlue)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("编辑 \(trip.name) 个人预算")
                 }
 
                 // 预算进度条

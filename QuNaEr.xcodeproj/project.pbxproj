@@ -89,6 +89,17 @@
 		F50000020000000000000002 /* AITripImportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F50000010000000000000002 /* AITripImportView.swift */; };
 		F5B000020000000000000001 /* CloudTripInboxService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5B000010000000000000001 /* CloudTripInboxService.swift */; };
 		AA11BB22CC33DD44EE55FF92 /* MapNavigationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA11BB22CC33DD44EE55FF91 /* MapNavigationService.swift */; };
+		AA11BB22CC33DD44EE55FF94 /* ExpenseTriageAgentService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA11BB22CC33DD44EE55FF93 /* ExpenseTriageAgentService.swift */; };
+		AA11BB22CC33DD44EE55FF96 /* ApplePayExpenseIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA11BB22CC33DD44EE55FF95 /* ApplePayExpenseIntent.swift */; };
+		AA11BB22CC33DD44EE55FF98 /* ExpenseTriageSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA11BB22CC33DD44EE55FF97 /* ExpenseTriageSheet.swift */; };
+		AA11BB22CC33DD44EE55FFA2 /* TripWeatherService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA11BB22CC33DD44EE55FFA1 /* TripWeatherService.swift */; };
+		AA11BB22CC33DD44EE55FFA4 /* TripEcosystemService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA11BB22CC33DD44EE55FFA3 /* TripEcosystemService.swift */; };
+		AA11BB22CC33DD44EE55FFA6 /* TripWeatherView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA11BB22CC33DD44EE55FFA5 /* TripWeatherView.swift */; };
+		AA11BB22CC33DD44EE55FFA8 /* TripEcosystemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA11BB22CC33DD44EE55FFA7 /* TripEcosystemView.swift */; };
+		AA11BB22CC33DD44EE55FFB2 /* TripGeologyService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA11BB22CC33DD44EE55FFB1 /* TripGeologyService.swift */; };
+		AA11BB22CC33DD44EE55FFB4 /* TripGuideService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA11BB22CC33DD44EE55FFB3 /* TripGuideService.swift */; };
+		AA11BB22CC33DD44EE55FFB6 /* TripGeologyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA11BB22CC33DD44EE55FFB5 /* TripGeologyView.swift */; };
+		AA11BB22CC33DD44EE55FFB8 /* TripGuideModeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA11BB22CC33DD44EE55FFB7 /* TripGuideModeView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -186,6 +197,17 @@
 		F50000010000000000000002 /* AITripImportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AITripImportView.swift; sourceTree = "<group>"; };
 		F5B000010000000000000001 /* CloudTripInboxService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudTripInboxService.swift; sourceTree = "<group>"; };
 		AA11BB22CC33DD44EE55FF91 /* MapNavigationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapNavigationService.swift; sourceTree = "<group>"; };
+		AA11BB22CC33DD44EE55FF93 /* ExpenseTriageAgentService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExpenseTriageAgentService.swift; sourceTree = "<group>"; };
+		AA11BB22CC33DD44EE55FF95 /* ApplePayExpenseIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApplePayExpenseIntent.swift; sourceTree = "<group>"; };
+		AA11BB22CC33DD44EE55FF97 /* ExpenseTriageSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExpenseTriageSheet.swift; sourceTree = "<group>"; };
+		AA11BB22CC33DD44EE55FFA1 /* TripWeatherService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripWeatherService.swift; sourceTree = "<group>"; };
+		AA11BB22CC33DD44EE55FFA3 /* TripEcosystemService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripEcosystemService.swift; sourceTree = "<group>"; };
+		AA11BB22CC33DD44EE55FFA5 /* TripWeatherView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripWeatherView.swift; sourceTree = "<group>"; };
+		AA11BB22CC33DD44EE55FFA7 /* TripEcosystemView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripEcosystemView.swift; sourceTree = "<group>"; };
+		AA11BB22CC33DD44EE55FFB1 /* TripGeologyService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripGeologyService.swift; sourceTree = "<group>"; };
+		AA11BB22CC33DD44EE55FFB3 /* TripGuideService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripGuideService.swift; sourceTree = "<group>"; };
+		AA11BB22CC33DD44EE55FFB5 /* TripGeologyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripGeologyView.swift; sourceTree = "<group>"; };
+		AA11BB22CC33DD44EE55FFB7 /* TripGuideModeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripGuideModeView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -285,6 +307,12 @@
 				F50000010000000000000001 /* AITripImportService.swift */,
 				F5B000010000000000000001 /* CloudTripInboxService.swift */,
 				AA11BB22CC33DD44EE55FF91 /* MapNavigationService.swift */,
+				AA11BB22CC33DD44EE55FF93 /* ExpenseTriageAgentService.swift */,
+				AA11BB22CC33DD44EE55FF95 /* ApplePayExpenseIntent.swift */,
+				AA11BB22CC33DD44EE55FFA1 /* TripWeatherService.swift */,
+				AA11BB22CC33DD44EE55FFA3 /* TripEcosystemService.swift */,
+				AA11BB22CC33DD44EE55FFB1 /* TripGeologyService.swift */,
+				AA11BB22CC33DD44EE55FFB3 /* TripGuideService.swift */,
 				F10000000000000000000002 /* LocationService.swift */,
 				F00000000000000000000023 /* ImageStorageService.swift */,
 				F00000000000000000000030 /* PhotoEntryService.swift */,
@@ -305,6 +333,10 @@
 		G00000000000000000000008 /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				G10000000000000000000003 /* Weather */,
+				G10000000000000000000004 /* Ecosystem */,
+				G10000000000000000000005 /* Geology */,
+				G10000000000000000000006 /* Guide */,
 				G10000000000000000000002 /* Spots */,
 				G10000000000000000000001 /* Explore */,
 				G00000000000000000000010 /* Dashboard */,
@@ -360,6 +392,7 @@
 			isa = PBXGroup;
 			children = (
 				F20000000000000000000005 /* TripSettlementView.swift */,
+				AA11BB22CC33DD44EE55FF97 /* ExpenseTriageSheet.swift */,
 				F0000000000000000000001B /* ExpensesListView.swift */,
 				F00000000000000000000021 /* ExpenseFormView.swift */,
 				F00000000000000000000022 /* ExpenseDetailView.swift */,
@@ -470,6 +503,38 @@
 				F40000010000000000000002 /* FramingCoachView.swift */,
 			);
 			path = Spots;
+			sourceTree = "<group>";
+		};
+		G10000000000000000000003 /* Weather */ = {
+			isa = PBXGroup;
+			children = (
+				AA11BB22CC33DD44EE55FFA5 /* TripWeatherView.swift */,
+			);
+			path = Weather;
+			sourceTree = "<group>";
+		};
+		G10000000000000000000004 /* Ecosystem */ = {
+			isa = PBXGroup;
+			children = (
+				AA11BB22CC33DD44EE55FFA7 /* TripEcosystemView.swift */,
+			);
+			path = Ecosystem;
+			sourceTree = "<group>";
+		};
+		G10000000000000000000005 /* Geology */ = {
+			isa = PBXGroup;
+			children = (
+				AA11BB22CC33DD44EE55FFB5 /* TripGeologyView.swift */,
+			);
+			path = Geology;
+			sourceTree = "<group>";
+		};
+		G10000000000000000000006 /* Guide */ = {
+			isa = PBXGroup;
+			children = (
+				AA11BB22CC33DD44EE55FFB7 /* TripGuideModeView.swift */,
+			);
+			path = Guide;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -584,6 +649,7 @@
 				B20000000000000000000003 /* ReceiptOCRService.swift in Sources */,
 				B20000000000000000000004 /* SplitSettlementService.swift in Sources */,
 				B20000000000000000000005 /* TripSettlementView.swift in Sources */,
+				AA11BB22CC33DD44EE55FF98 /* ExpenseTriageSheet.swift in Sources */,
 				B10000000000000000000010 /* ExploreSpotDetailSheet.swift in Sources */,
 				B10000000000000000000001 /* PhotoSpot.swift in Sources */,
 				B10000000000000000000002 /* LocationService.swift in Sources */,
@@ -599,6 +665,16 @@
 				F50000020000000000000001 /* AITripImportService.swift in Sources */,
 				F5B000020000000000000001 /* CloudTripInboxService.swift in Sources */,
 				AA11BB22CC33DD44EE55FF92 /* MapNavigationService.swift in Sources */,
+				AA11BB22CC33DD44EE55FF94 /* ExpenseTriageAgentService.swift in Sources */,
+				AA11BB22CC33DD44EE55FF96 /* ApplePayExpenseIntent.swift in Sources */,
+				AA11BB22CC33DD44EE55FFA2 /* TripWeatherService.swift in Sources */,
+				AA11BB22CC33DD44EE55FFA4 /* TripEcosystemService.swift in Sources */,
+				AA11BB22CC33DD44EE55FFA6 /* TripWeatherView.swift in Sources */,
+				AA11BB22CC33DD44EE55FFA8 /* TripEcosystemView.swift in Sources */,
+				AA11BB22CC33DD44EE55FFB2 /* TripGeologyService.swift in Sources */,
+				AA11BB22CC33DD44EE55FFB4 /* TripGuideService.swift in Sources */,
+				AA11BB22CC33DD44EE55FFB6 /* TripGeologyView.swift in Sources */,
+				AA11BB22CC33DD44EE55FFB8 /* TripGuideModeView.swift in Sources */,
 				F50000020000000000000002 /* AITripImportView.swift in Sources */,
 				B00000000000000000000002 /* RootView.swift in Sources */,
 				B00000000000000000000004 /* Categories.swift in Sources */,
