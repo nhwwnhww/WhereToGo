@@ -4,6 +4,7 @@
     <dependencies>
         <deployment identifier="iOS"/>
         <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="23506"/>
+        <capability name="Named colors" minToolsVersion="9.0"/>
         <capability name="Safe area layout guides" minToolsVersion="9.0"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
@@ -16,35 +17,35 @@
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
                             <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" alignment="center" spacing="18" translatesAutoresizingMaskIntoConstraints="NO" id="brand-stack">
-                                <rect key="frame" x="121.5" y="303" width="150" height="246"/>
+                                <rect key="frame" x="125.5" y="307" width="142" height="238"/>
                                 <subviews>
                                     <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="SplashLogo" translatesAutoresizingMaskIntoConstraints="NO" id="splash-logo">
-                                        <rect key="frame" x="0.0" y="0.0" width="150" height="150"/>
+                                        <rect key="frame" x="0.0" y="0.0" width="142" height="142"/>
                                         <constraints>
                                             <constraint firstAttribute="height" secondItem="splash-logo" secondAttribute="width" multiplier="1:1" id="logo-aspect"/>
                                         </constraints>
                                     </imageView>
                                     <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="玩啥儿" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="app-title">
-                                        <rect key="frame" x="10.5" y="168" width="129" height="51"/>
-                                        <fontDescription key="fontDescription" type="boldSystem" pointSize="42"/>
-                                        <color key="textColor" red="0.18431372549019609" green="0.41960784313725491" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                        <rect key="frame" x="10" y="160" width="122" height="48"/>
+                                        <fontDescription key="fontDescription" type="boldSystem" pointSize="40"/>
+                                        <color key="textColor" red="0.039215686274509803" green="0.72941176470588232" blue="0.70980392156862748" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                         <nil key="highlightedColor"/>
                                     </label>
                                     <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="玩啥儿 找阿wei" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" minimumScaleFactor="0.85" translatesAutoresizingMaskIntoConstraints="NO" id="app-tagline">
-                                        <rect key="frame" x="9" y="237" width="132" height="21"/>
+                                        <rect key="frame" x="5" y="226" width="132" height="20.5"/>
                                         <fontDescription key="fontDescription" type="system" weight="medium" pointSize="17"/>
-                                        <color key="textColor" red="0.18431372549019609" green="0.41960784313725491" blue="1" alpha="0.76000000000000001" colorSpace="custom" customColorSpace="sRGB"/>
+                                        <color key="textColor" red="0.039215686274509803" green="0.72941176470588232" blue="0.70980392156862748" alpha="0.78000000000000003" colorSpace="custom" customColorSpace="sRGB"/>
                                         <nil key="highlightedColor"/>
                                     </label>
                                 </subviews>
                             </stackView>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="launch-safe-area"/>
-                        <color key="backgroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                        <color key="backgroundColor" name="LaunchBackground"/>
                         <constraints>
                             <constraint firstItem="brand-stack" firstAttribute="centerX" secondItem="launch-screen-view" secondAttribute="centerX" id="stack-center-x"/>
                             <constraint firstItem="brand-stack" firstAttribute="centerY" secondItem="launch-screen-view" secondAttribute="centerY" constant="-42" id="stack-center-y"/>
-                            <constraint firstItem="splash-logo" firstAttribute="width" secondItem="launch-screen-view" secondAttribute="width" multiplier="0.38" id="logo-responsive-width"/>
+                            <constraint firstItem="splash-logo" firstAttribute="width" secondItem="launch-screen-view" secondAttribute="width" multiplier="0.36" id="logo-responsive-width"/>
                         </constraints>
                     </view>
                 </viewController>
@@ -55,5 +56,8 @@
     </scenes>
     <resources>
         <image name="SplashLogo" width="256" height="256"/>
+        <namedColor name="LaunchBackground">
+            <color red="0.97254901960784312" green="0.98039215686274506" blue="0.98039215686274506" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
     </resources>
 </document>

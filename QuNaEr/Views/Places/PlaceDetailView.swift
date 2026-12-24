@@ -120,9 +120,9 @@ struct PlaceDetailView: View {
         PrimaryActionButton(
             "打开导航",
             systemImage: "arrow.triangle.turn.up.right.diamond",
-            accessibilityLabel: "打开 Apple Maps 导航到 \(mapItemName)"
+            accessibilityLabel: "选择地图导航到 \(mapItemName)"
         ) {
-            openInAppleMaps(coordinate: coordinate)
+            MapNavigationService.navigate(name: mapItemName, coordinate: coordinate, mode: .driving)
         }
     }
 
@@ -166,16 +166,7 @@ struct PlaceDetailView: View {
         )
     }
 
-    private func openInAppleMaps(coordinate: CLLocationCoordinate2D) {
-        let placemark = MKPlacemark(coordinate: coordinate)
-        let mapItem = MKMapItem(placemark: placemark)
-        mapItem.name = place.name.isEmpty ? nil : place.name
-        mapItem.openInMaps(
-            launchOptions: [
-                MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeDriving
-            ]
-        )
-    }
+
 }
 
 private struct PlaceDetailRow: View {

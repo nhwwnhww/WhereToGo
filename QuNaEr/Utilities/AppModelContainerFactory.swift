@@ -7,7 +7,10 @@ enum AppModelContainerFactory {
         Expense.self,
         ExchangeRateRecord.self,
         PhotoEntry.self,
-        NoteEntry.self
+        NoteEntry.self,
+        PhotoSpot.self,
+        TripMember.self,
+        ExpenseSplit.self
     ])
 
     static func makePersistentContainer() throws -> ModelContainer {

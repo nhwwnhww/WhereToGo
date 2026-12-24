@@ -4,6 +4,12 @@ import UIKit
 enum ImageStorageService {
     private static let fileManager = FileManager.default
     private static let pathResolver = ImageStoragePathResolver()
+    private static let memoryCache: NSCache<NSString, UIImage> = {
+        let cache = NSCache<NSString, UIImage>()
+        cache.countLimit = 60
+        cache.totalCostLimit = 48 * 1024 * 1024 // 48 MB
+        return cache
+    }()
 
     static func saveImage(_ image: UIImage, compressionQuality: CGFloat = 0.85) throws -> String {
         try ensureImagesDirectoryExists()
@@ -17,6 +23,7 @@ enum ImageStorageService {
         }
 
         try data.write(to: url, options: [.atomic])
+        memoryCache.setObject(image, forKey: fileName as NSString, cost: data.count)
         return fileName
     }
 
@@ -26,8 +33,15 @@ enum ImageStorageService {
             return nil
         }
 
+        let cacheKey = trimmedFileName as NSString
+        if let cached = memoryCache.object(forKey: cacheKey) {
+            return cached
+        }
+
         for url in candidateURLs(for: trimmedFileName) {
             if let image = UIImage(contentsOfFile: url.path) {
+                let pixelCost = Int(image.size.width * image.size.height * image.scale * image.scale * 4)
+                memoryCache.setObject(image, forKey: cacheKey, cost: pixelCost)
                 return image
             }
         }
@@ -41,6 +55,7 @@ enum ImageStorageService {
             return
         }
 
+        memoryCache.removeObject(forKey: trimmedFileName as NSString)
         let url = imageURL(fileName: trimmedFileName)
 
         guard fileManager.fileExists(atPath: url.path) else {

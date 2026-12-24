@@ -61,6 +61,34 @@
 		B00000000000000000000033 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000034 /* LaunchScreen.storyboard */; };
 		BT0000000000000000000001 /* TripStatusTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FT0000000000000000000001 /* TripStatusTests.swift */; };
 		BT0000000000000000000002 /* MVPFoundationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FT0000000000000000000003 /* MVPFoundationTests.swift */; };
+		B10000000000000000000001 /* PhotoSpot.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000001 /* PhotoSpot.swift */; };
+		B10000000000000000000002 /* LocationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000002 /* LocationService.swift */; };
+		B10000000000000000000003 /* SolarCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000003 /* SolarCalculator.swift */; };
+		B10000000000000000000004 /* WikimediaSpotService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000004 /* WikimediaSpotService.swift */; };
+		B10000000000000000000005 /* PhotoEXIFService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000005 /* PhotoEXIFService.swift */; };
+		B10000000000000000000006 /* NearbyPlaceService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000006 /* NearbyPlaceService.swift */; };
+		B10000000000000000000007 /* ExploreView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000007 /* ExploreView.swift */; };
+		B10000000000000000000008 /* PhotoSpotImportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000008 /* PhotoSpotImportView.swift */; };
+		B10000000000000000000009 /* PhotoSpotsLibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000009 /* PhotoSpotsLibraryView.swift */; };
+		B10000000000000000000010 /* ExploreSpotDetailSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000010 /* ExploreSpotDetailSheet.swift */; };
+		B20000000000000000000001 /* TripMember.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000001 /* TripMember.swift */; };
+		B20000000000000000000002 /* ExpenseSplit.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000002 /* ExpenseSplit.swift */; };
+		B20000000000000000000003 /* ReceiptOCRService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000003 /* ReceiptOCRService.swift */; };
+		B20000000000000000000004 /* SplitSettlementService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000004 /* SplitSettlementService.swift */; };
+		B20000000000000000000005 /* TripSettlementView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000005 /* TripSettlementView.swift */; };
+		B30000000000000000000001 /* WeatherService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000001 /* WeatherService.swift */; };
+		B30000000000000000000002 /* ContextRadarService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000002 /* ContextRadarService.swift */; };
+		B30000000000000000000003 /* SpeechRecognizerService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000003 /* SpeechRecognizerService.swift */; };
+		B30000000000000000000004 /* AIConfigStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000004 /* AIConfigStore.swift */; };
+		B30000000000000000000005 /* NaturalLanguageCommandService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000005 /* NaturalLanguageCommandService.swift */; };
+		B30000000000000000000006 /* ContextRadarSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000006 /* ContextRadarSheet.swift */; };
+		B30000000000000000000007 /* QuickVoiceAssistantSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000007 /* QuickVoiceAssistantSheet.swift */; };
+		F40000020000000000000001 /* FramingCoachService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000010000000000000001 /* FramingCoachService.swift */; };
+		F40000020000000000000002 /* FramingCoachView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000010000000000000002 /* FramingCoachView.swift */; };
+		F50000020000000000000001 /* AITripImportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F50000010000000000000001 /* AITripImportService.swift */; };
+		F50000020000000000000002 /* AITripImportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F50000010000000000000002 /* AITripImportView.swift */; };
+		F5B000020000000000000001 /* CloudTripInboxService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5B000010000000000000001 /* CloudTripInboxService.swift */; };
+		AA11BB22CC33DD44EE55FF92 /* MapNavigationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA11BB22CC33DD44EE55FF91 /* MapNavigationService.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -130,6 +158,34 @@
 		FT0000000000000000000001 /* TripStatusTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripStatusTests.swift; sourceTree = "<group>"; };
 		FT0000000000000000000002 /* QuNaErTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = QuNaErTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		FT0000000000000000000003 /* MVPFoundationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MVPFoundationTests.swift; sourceTree = "<group>"; };
+		F10000000000000000000001 /* PhotoSpot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoSpot.swift; sourceTree = "<group>"; };
+		F10000000000000000000002 /* LocationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationService.swift; sourceTree = "<group>"; };
+		F10000000000000000000003 /* SolarCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SolarCalculator.swift; sourceTree = "<group>"; };
+		F10000000000000000000004 /* WikimediaSpotService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WikimediaSpotService.swift; sourceTree = "<group>"; };
+		F10000000000000000000005 /* PhotoEXIFService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoEXIFService.swift; sourceTree = "<group>"; };
+		F10000000000000000000006 /* NearbyPlaceService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NearbyPlaceService.swift; sourceTree = "<group>"; };
+		F10000000000000000000007 /* ExploreView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExploreView.swift; sourceTree = "<group>"; };
+		F10000000000000000000008 /* PhotoSpotImportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoSpotImportView.swift; sourceTree = "<group>"; };
+		F10000000000000000000009 /* PhotoSpotsLibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoSpotsLibraryView.swift; sourceTree = "<group>"; };
+		F10000000000000000000010 /* ExploreSpotDetailSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExploreSpotDetailSheet.swift; sourceTree = "<group>"; };
+		F20000000000000000000001 /* TripMember.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripMember.swift; sourceTree = "<group>"; };
+		F20000000000000000000002 /* ExpenseSplit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExpenseSplit.swift; sourceTree = "<group>"; };
+		F20000000000000000000003 /* ReceiptOCRService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptOCRService.swift; sourceTree = "<group>"; };
+		F20000000000000000000004 /* SplitSettlementService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplitSettlementService.swift; sourceTree = "<group>"; };
+		F20000000000000000000005 /* TripSettlementView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripSettlementView.swift; sourceTree = "<group>"; };
+		F30000000000000000000001 /* WeatherService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherService.swift; sourceTree = "<group>"; };
+		F30000000000000000000002 /* ContextRadarService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContextRadarService.swift; sourceTree = "<group>"; };
+		F30000000000000000000003 /* SpeechRecognizerService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechRecognizerService.swift; sourceTree = "<group>"; };
+		F30000000000000000000004 /* AIConfigStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIConfigStore.swift; sourceTree = "<group>"; };
+		F30000000000000000000005 /* NaturalLanguageCommandService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NaturalLanguageCommandService.swift; sourceTree = "<group>"; };
+		F30000000000000000000006 /* ContextRadarSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContextRadarSheet.swift; sourceTree = "<group>"; };
+		F30000000000000000000007 /* QuickVoiceAssistantSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickVoiceAssistantSheet.swift; sourceTree = "<group>"; };
+		F40000010000000000000001 /* FramingCoachService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FramingCoachService.swift; sourceTree = "<group>"; };
+		F40000010000000000000002 /* FramingCoachView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FramingCoachView.swift; sourceTree = "<group>"; };
+		F50000010000000000000001 /* AITripImportService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AITripImportService.swift; sourceTree = "<group>"; };
+		F50000010000000000000002 /* AITripImportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AITripImportView.swift; sourceTree = "<group>"; };
+		F5B000010000000000000001 /* CloudTripInboxService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudTripInboxService.swift; sourceTree = "<group>"; };
+		AA11BB22CC33DD44EE55FF91 /* MapNavigationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapNavigationService.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -196,6 +252,9 @@
 		G00000000000000000000005 /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				F20000000000000000000002 /* ExpenseSplit.swift */,
+				F20000000000000000000001 /* TripMember.swift */,
+				F10000000000000000000001 /* PhotoSpot.swift */,
 				F00000000000000000000005 /* Categories.swift */,
 				F00000000000000000000006 /* Trip.swift */,
 				F00000000000000000000007 /* TripPlace.swift */,
@@ -211,6 +270,22 @@
 		G00000000000000000000006 /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				F30000000000000000000005 /* NaturalLanguageCommandService.swift */,
+				F30000000000000000000004 /* AIConfigStore.swift */,
+				F30000000000000000000003 /* SpeechRecognizerService.swift */,
+				F30000000000000000000002 /* ContextRadarService.swift */,
+				F30000000000000000000001 /* WeatherService.swift */,
+				F20000000000000000000004 /* SplitSettlementService.swift */,
+				F20000000000000000000003 /* ReceiptOCRService.swift */,
+				F10000000000000000000006 /* NearbyPlaceService.swift */,
+				F10000000000000000000005 /* PhotoEXIFService.swift */,
+				F10000000000000000000004 /* WikimediaSpotService.swift */,
+				F10000000000000000000003 /* SolarCalculator.swift */,
+				F40000010000000000000001 /* FramingCoachService.swift */,
+				F50000010000000000000001 /* AITripImportService.swift */,
+				F5B000010000000000000001 /* CloudTripInboxService.swift */,
+				AA11BB22CC33DD44EE55FF91 /* MapNavigationService.swift */,
+				F10000000000000000000002 /* LocationService.swift */,
 				F00000000000000000000023 /* ImageStorageService.swift */,
 				F00000000000000000000030 /* PhotoEntryService.swift */,
 				F00000000000000000000032 /* MapLinkParser.swift */,
@@ -230,6 +305,8 @@
 		G00000000000000000000008 /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				G10000000000000000000002 /* Spots */,
+				G10000000000000000000001 /* Explore */,
 				G00000000000000000000010 /* Dashboard */,
 				G0000000000000000000000A /* Trips */,
 				G0000000000000000000000B /* Places */,
@@ -263,6 +340,7 @@
 			isa = PBXGroup;
 			children = (
 				F00000000000000000000016 /* TripsListView.swift */,
+				F50000010000000000000002 /* AITripImportView.swift */,
 				F00000000000000000000017 /* TripFormView.swift */,
 			);
 			path = Trips;
@@ -281,6 +359,7 @@
 		G0000000000000000000000C /* Expenses */ = {
 			isa = PBXGroup;
 			children = (
+				F20000000000000000000005 /* TripSettlementView.swift */,
 				F0000000000000000000001B /* ExpensesListView.swift */,
 				F00000000000000000000021 /* ExpenseFormView.swift */,
 				F00000000000000000000022 /* ExpenseDetailView.swift */,
@@ -370,6 +449,27 @@
 				FT0000000000000000000003 /* MVPFoundationTests.swift */,
 			);
 			path = QuNaErTests;
+			sourceTree = "<group>";
+		};
+		G10000000000000000000001 /* Explore */ = {
+			isa = PBXGroup;
+			children = (
+				F30000000000000000000007 /* QuickVoiceAssistantSheet.swift */,
+				F30000000000000000000006 /* ContextRadarSheet.swift */,
+				F10000000000000000000010 /* ExploreSpotDetailSheet.swift */,
+				F10000000000000000000007 /* ExploreView.swift */,
+			);
+			path = Explore;
+			sourceTree = "<group>";
+		};
+		G10000000000000000000002 /* Spots */ = {
+			isa = PBXGroup;
+			children = (
+				F10000000000000000000008 /* PhotoSpotImportView.swift */,
+				F10000000000000000000009 /* PhotoSpotsLibraryView.swift */,
+				F40000010000000000000002 /* FramingCoachView.swift */,
+			);
+			path = Spots;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -472,6 +572,34 @@
 			buildActionMask = 2147483647;
 			files = (
 				B00000000000000000000001 /* QuNaErApp.swift in Sources */,
+				B30000000000000000000001 /* WeatherService.swift in Sources */,
+				B30000000000000000000002 /* ContextRadarService.swift in Sources */,
+				B30000000000000000000003 /* SpeechRecognizerService.swift in Sources */,
+				B30000000000000000000004 /* AIConfigStore.swift in Sources */,
+				B30000000000000000000005 /* NaturalLanguageCommandService.swift in Sources */,
+				B30000000000000000000006 /* ContextRadarSheet.swift in Sources */,
+				B30000000000000000000007 /* QuickVoiceAssistantSheet.swift in Sources */,
+				B20000000000000000000001 /* TripMember.swift in Sources */,
+				B20000000000000000000002 /* ExpenseSplit.swift in Sources */,
+				B20000000000000000000003 /* ReceiptOCRService.swift in Sources */,
+				B20000000000000000000004 /* SplitSettlementService.swift in Sources */,
+				B20000000000000000000005 /* TripSettlementView.swift in Sources */,
+				B10000000000000000000010 /* ExploreSpotDetailSheet.swift in Sources */,
+				B10000000000000000000001 /* PhotoSpot.swift in Sources */,
+				B10000000000000000000002 /* LocationService.swift in Sources */,
+				B10000000000000000000003 /* SolarCalculator.swift in Sources */,
+				B10000000000000000000004 /* WikimediaSpotService.swift in Sources */,
+				B10000000000000000000005 /* PhotoEXIFService.swift in Sources */,
+				B10000000000000000000006 /* NearbyPlaceService.swift in Sources */,
+				B10000000000000000000007 /* ExploreView.swift in Sources */,
+				B10000000000000000000008 /* PhotoSpotImportView.swift in Sources */,
+				B10000000000000000000009 /* PhotoSpotsLibraryView.swift in Sources */,
+				F40000020000000000000001 /* FramingCoachService.swift in Sources */,
+				F40000020000000000000002 /* FramingCoachView.swift in Sources */,
+				F50000020000000000000001 /* AITripImportService.swift in Sources */,
+				F5B000020000000000000001 /* CloudTripInboxService.swift in Sources */,
+				AA11BB22CC33DD44EE55FF92 /* MapNavigationService.swift in Sources */,
+				F50000020000000000000002 /* AITripImportView.swift in Sources */,
 				B00000000000000000000002 /* RootView.swift in Sources */,
 				B00000000000000000000004 /* Categories.swift in Sources */,
 				B00000000000000000000005 /* Trip.swift in Sources */,
@@ -675,6 +803,9 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "玩啥儿";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.travel";
 				INFOPLIST_KEY_NSCameraUsageDescription = "用于拍摄旅行照片和收据。";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "用于旅行中语音速记消费分账与搜索附近地点。";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "用于将您的旅行语音指令实时转为文字。";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "用于定位您当前的位置，自动推荐周边吃喝玩乐、摄影机位与黄金时刻光线。";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "用于从相册选择旅行照片和收据。";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -708,6 +839,9 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "玩啥儿";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.travel";
 				INFOPLIST_KEY_NSCameraUsageDescription = "用于拍摄旅行照片和收据。";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "用于旅行中语音速记消费分账与搜索附近地点。";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "用于将您的旅行语音指令实时转为文字。";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "用于定位您当前的位置，自动推荐周边吃喝玩乐、摄影机位与黄金时刻光线。";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "用于从相册选择旅行照片和收据。";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;

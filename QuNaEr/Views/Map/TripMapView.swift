@@ -138,14 +138,7 @@ struct TripMapView: View {
     }
 
     private func openInAppleMaps(mapPlace: TripMapPlace) {
-        let placemark = MKPlacemark(coordinate: mapPlace.coordinate)
-        let mapItem = MKMapItem(placemark: placemark)
-        mapItem.name = mapPlace.place.name.isEmpty ? nil : mapPlace.place.name
-        mapItem.openInMaps(
-            launchOptions: [
-                MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeDriving
-            ]
-        )
+        MapNavigationService.navigate(name: mapPlace.displayName, coordinate: mapPlace.coordinate, mode: .driving)
     }
 
     private static func mappedPlaces(in trip: Trip) -> [TripMapPlace] {

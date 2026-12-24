@@ -7,7 +7,7 @@ struct CardContainer<Content: View>: View {
 
     init(
         padding: CGFloat = AppTheme.Layout.cardPadding,
-        cornerRadius: CGFloat = AppTheme.Radius.medium,
+        cornerRadius: CGFloat = AppTheme.Radius.large,
         @ViewBuilder content: @escaping () -> Content
     ) {
         self.padding = padding
@@ -24,7 +24,7 @@ struct CardContainer<Content: View>: View {
             )
             .overlay {
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .stroke(AppTheme.Colors.border, lineWidth: 0.5)
+                    .stroke(AppTheme.Colors.border, lineWidth: 0.75)
             }
     }
 }
@@ -35,7 +35,7 @@ struct CardContainer<Content: View>: View {
 
         CardContainer {
             VStack(alignment: .leading, spacing: AppTheme.Spacing.xSmall) {
-                Text("Tokyo Trip")
+                Text("Tasmania Road Trip")
                     .font(.headline)
                 Text("5 places planned")
                     .font(.subheadline)
@@ -45,4 +45,3 @@ struct CardContainer<Content: View>: View {
         .padding()
     }
 }
-
