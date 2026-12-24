@@ -6,6 +6,8 @@ import UIKit
 struct TripMapView: View {
     @AppStorage("qunaer.map.splitRatio") private var savedMapRatio: Double = 0.46
     @AppStorage("qunaer.map.detailHeight") private var savedDetailHeight: Double = 136
+    @ObservedObject private var networkMonitor = NetworkMonitor.shared
+    @StateObject private var locationService = LocationService()
 
     @State private var cameraPosition: MapCameraPosition
     @State private var selectedPlaceID: UUID?
@@ -13,6 +15,8 @@ struct TripMapView: View {
     @State private var showOptionalSpots: Bool = true
     @State private var routeLegs: [String: RouteLegSummary] = [:]
     @State private var isCalculatingRoute: Bool = false
+    @State private var showOfflineSnapshotSheet: Bool = false
+    @State private var hasOverviewSnapshot: Bool = false
 
     // 主边界（地图 <-> 下方行程区）拖拽状态
     @State private var mapDragDelta: CGFloat = 0
@@ -92,12 +96,19 @@ struct TripMapView: View {
         }
         .onAppear {
             ensureSelectedPlace()
+            locationService.requestPermissionAndStart()
+        }
+        .onDisappear {
+            locationService.stopUpdating()
         }
         .onChange(of: routeStopIDs) { _, _ in
             ensureSelectedPlace()
         }
         .task(id: routeStopIDs) {
             await calculateDrivingRouteLegs()
+        }
+        .sheet(isPresented: $showOfflineSnapshotSheet) {
+            OfflineMapSnapshotSheet(trip: trip, selectedPlace: selectedPlace)
         }
     }
 
@@ -106,6 +117,9 @@ struct TripMapView: View {
     private var mapRegionView: some View {
         ZStack(alignment: .top) {
             Map(position: $cameraPosition, selection: $selectedPlaceID) {
+                // 实时 GPS 卫星蓝点（离线无网状态下同样保持正常定位）
+                UserAnnotation()
+
                 // 主干行程驾车路线（仅串联核心主线站点，避免绕行餐饮备选点）
                 if showRouteLine, routeStops.count >= 2 {
                     ForEach(0..<(routeStops.count - 1), id: \.self) { idx in
@@ -167,14 +181,43 @@ struct TripMapView: View {
                 }
             }
             .mapControls {
+                MapUserLocationButton()
                 MapCompass()
                 MapScaleView()
             }
 
-            // 顶部悬浮预计路线总览条
-            routeSummaryOverlay
-                .padding(.horizontal, AppTheme.Spacing.small)
-                .padding(.top, AppTheme.Spacing.xSmall)
+            // 顶部悬浮预计路线总览条 + 离线 GPS 状态提示
+            VStack(spacing: 6) {
+                routeSummaryOverlay
+
+                if !networkMonitor.isOnline {
+                    HStack(spacing: 8) {
+                        Label("离线模式 · GPS 卫星定位正常", systemImage: "location.fill")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(BrandColor.deepGraphite)
+
+                        if hasOverviewSnapshot {
+                            Button {
+                                showOfflineSnapshotSheet = true
+                            } label: {
+                                Text("离线快照")
+                                    .font(.caption2.weight(.bold))
+                                    .foregroundStyle(.white)
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 3)
+                                    .background(BrandColor.deepGraphite, in: Capsule())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(BrandColor.goldenAmber.opacity(0.92), in: Capsule())
+                    .shadow(color: .black.opacity(0.18), radius: 6, y: 2)
+                }
+            }
+            .padding(.horizontal, AppTheme.Spacing.small)
+            .padding(.top, AppTheme.Spacing.xSmall)
         }
     }
 
@@ -598,12 +641,38 @@ struct TripMapView: View {
 
         // 主干行程站点一般较少，最多请求 18 段驾车路径，避免触发 Apple MKDirections 限频
         let legCount = min(places.count - 1, 18)
+
+        let overviewKey = "trip_overview_\(trip.id.uuidString)"
+        hasOverviewSnapshot = OfflineCacheManager.shared.hasMapSnapshot(key: overviewKey)
+
+        // 1) 优先从异步磁盘/内存离线缓存秒开已保存的真实道路折线与耗时（零主线程阻塞）
+        for idx in 0..<legCount {
+            let key = legKey(from: places[idx].id, to: places[idx + 1].id)
+            if routeLegs[key] == nil, let cached = await OfflineCacheManager.shared.loadRouteLegAsync(key: key) {
+                routeLegs[key] = RouteLegSummary(
+                    polyline: cached.makePolyline(),
+                    distanceMeters: cached.distanceMeters,
+                    expectedTravelTime: cached.expectedTravelTime
+                )
+            }
+        }
+
+        // 2) 在线时补算尚未缓存的路段并持久化，供后续离线直接渲染
         for idx in 0..<legCount {
             if Task.isCancelled { return }
             let start = places[idx]
             let end = places[idx + 1]
             let key = legKey(from: start.id, to: end.id)
             if routeLegs[key] != nil { continue }
+
+            if !networkMonitor.isOnline {
+                routeLegs[key] = RouteLegSummary(
+                    polyline: nil,
+                    distanceMeters: directDistance(from: start.coordinate, to: end.coordinate),
+                    expectedTravelTime: nil
+                )
+                continue
+            }
 
             let request = MKDirections.Request()
             request.source = MKMapItem(placemark: MKPlacemark(coordinate: start.coordinate))
@@ -618,6 +687,13 @@ struct TripMapView: View {
                         distanceMeters: route.distance,
                         expectedTravelTime: route.expectedTravelTime
                     )
+                    let cachedLeg = CachedRouteLeg.from(
+                        key: key,
+                        polyline: route.polyline,
+                        distanceMeters: route.distance,
+                        expectedTravelTime: route.expectedTravelTime
+                    )
+                    OfflineCacheManager.shared.saveRouteLeg(cachedLeg)
                 } else {
                     routeLegs[key] = RouteLegSummary(
                         polyline: nil,
@@ -632,6 +708,16 @@ struct TripMapView: View {
                     distanceMeters: directDistance(from: start.coordinate, to: end.coordinate),
                     expectedTravelTime: nil
                 )
+            }
+        }
+
+        // 3) 在线且未缓存全览快照时，静默生成一张轻量离线地图快照备用
+        if networkMonitor.isOnline,
+           OfflineCacheManager.shared.isAutoCacheEnabled,
+           !hasOverviewSnapshot {
+            let region = Self.boundingRegion(for: places.map(\.coordinate))
+            if await OfflineCacheManager.shared.generateAndCacheSnapshot(region: region, key: overviewKey) != nil {
+                hasOverviewSnapshot = true
             }
         }
     }
@@ -1356,6 +1442,96 @@ private extension TripPlaceCategory {
             "bag.fill"
         case .other:
             "mappin"
+        }
+    }
+}
+
+// MARK: - 离线地图快照弹窗
+
+private struct OfflineMapSnapshotSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let trip: Trip
+    let selectedPlace: TripMapPlace?
+
+    private var overviewImage: UIImage? {
+        OfflineCacheManager.shared.loadMapSnapshot(key: "trip_overview_\(trip.id.uuidString)")
+    }
+
+    private var selectedPlaceImage: UIImage? {
+        guard let selectedPlace else { return nil }
+        return OfflineCacheManager.shared.loadMapSnapshot(key: "place_\(selectedPlace.id.uuidString)")
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: AppTheme.Spacing.medium) {
+                    if let overviewImage {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Label("全程路线离线快照", systemImage: "map.fill")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(BrandColor.tiffanyBlue)
+
+                            Image(uiImage: overviewImage)
+                                .resizable()
+                                .scaledToFit()
+                                .clipShape(RoundedRectangle(cornerRadius: AppTheme.Radius.medium, style: .continuous))
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: AppTheme.Radius.medium, style: .continuous)
+                                        .stroke(AppTheme.Colors.border.opacity(0.6), lineWidth: 1)
+                                }
+                        }
+                    }
+
+                    if let selectedPlace, let selectedPlaceImage {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Label("当前站点：\(selectedPlace.displayName)", systemImage: "mappin.circle.fill")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(BrandColor.goldenAmber)
+
+                            Image(uiImage: selectedPlaceImage)
+                                .resizable()
+                                .scaledToFit()
+                                .clipShape(RoundedRectangle(cornerRadius: AppTheme.Radius.medium, style: .continuous))
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: AppTheme.Radius.medium, style: .continuous)
+                                        .stroke(AppTheme.Colors.border.opacity(0.6), lineWidth: 1)
+                                }
+                        }
+                    }
+
+                    if overviewImage == nil && selectedPlaceImage == nil {
+                        EmptyStateView(
+                            title: "暂无离线地图快照",
+                            message: "联网状态下打开地图页，或前往「设置 → 离线模式与缓存管理」一键预缓存即可生成离线快照。",
+                            systemImage: "photo.on.rectangle.angled"
+                        )
+                    }
+
+                    CardContainer(padding: 12) {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Label("离线 GPS 与完整底图提示", systemImage: "location.fill")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(BrandColor.tiffanyBlue)
+
+                            Text("无网络时手机 GPS 卫星定位仍可正常工作。如需离线缩放与完整街道导航，建议提前在系统「Apple 地图」中下载目的地离线区域（详见「设置 → 离线地图提前下载说明」）。")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                .padding(AppTheme.Spacing.medium)
+            }
+            .background(AppTheme.Colors.screenBackground)
+            .navigationTitle("离线地图快照")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("完成") {
+                        dismiss()
+                    }
+                }
+            }
         }
     }
 }

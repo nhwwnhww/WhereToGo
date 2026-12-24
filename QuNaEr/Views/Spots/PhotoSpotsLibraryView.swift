@@ -218,10 +218,10 @@ private struct PhotoSpotRow: View {
 
     @ViewBuilder
     private var thumbnail: some View {
-        if let fileName = spot.imageFileName, let image = ImageStorageService.loadImage(fileName: fileName) {
-            Image(uiImage: image)
-                .resizable()
-                .scaledToFill()
+        if let fileName = spot.imageFileName {
+            LocalAsyncImage(fileName: fileName, maxPixelSize: 240, contentMode: .fill) {
+                placeholder
+            }
         } else if let urlStr = spot.thumbnailURL, let url = URL(string: urlStr) {
             AsyncImage(url: url) { phase in
                 if case .success(let image) = phase {

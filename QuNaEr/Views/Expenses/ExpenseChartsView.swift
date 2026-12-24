@@ -3,7 +3,31 @@ import SwiftData
 import SwiftUI
 
 struct ExpenseChartsView: View {
+    @Query private var allMembers: [TripMember]
+    @Query private var allSplits: [ExpenseSplit]
+    @AppStorage(ExpenseDisplayScope.storageKey) private var displayScopeRaw: String = ExpenseDisplayScope.personal.rawValue
+
     let trip: Trip
+
+    private var displayScope: ExpenseDisplayScope {
+        ExpenseDisplayScope(rawValue: displayScopeRaw) ?? .personal
+    }
+
+    private var tripMembers: [TripMember] {
+        allMembers.filter { $0.tripID == trip.id }
+    }
+
+    private var tripSplits: [ExpenseSplit] {
+        allSplits.filter { $0.tripID == trip.id }
+    }
+
+    private var groupSize: Int {
+        SplitSettlementService.effectiveGroupSize(
+            expenses: trip.expenses,
+            members: tripMembers,
+            splits: tripSplits
+        )
+    }
 
     var body: some View {
         Group {
@@ -27,6 +51,7 @@ struct ExpenseChartsView: View {
     private var chartsContent: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: AppTheme.Spacing.large) {
+                scopeSwitcherHeader
                 summaryGrid
 
                 if hasMultipleCurrencies {
@@ -37,11 +62,72 @@ struct ExpenseChartsView: View {
                 dailyChartCard
             }
             .padding(AppTheme.Spacing.medium)
+            .padding(.bottom, 24)
+        }
+    }
+
+    private var scopeSwitcherHeader: some View {
+        HStack(spacing: 10) {
+            HStack(spacing: 2) {
+                ForEach(ExpenseDisplayScope.allCases) { scope in
+                    let isSelected = displayScope == scope
+                    Button {
+                        withAnimation(.spring(response: 0.28, dampingFraction: 0.85)) {
+                            displayScopeRaw = scope.rawValue
+                        }
+                    } label: {
+                        HStack(spacing: 5) {
+                            Image(systemName: scope.systemImage)
+                                .font(.caption2.weight(.bold))
+                            Text(scope == .team && groupSize > 1 ? "团队总计·\(groupSize)人" : scope.shortLabel)
+                                .font(.caption.weight(.bold))
+                        }
+                        .foregroundStyle(isSelected ? .white : AppTheme.Colors.secondaryText)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 7)
+                        .background(
+                            isSelected ? BrandColor.tiffanyBlue : Color.clear,
+                            in: Capsule()
+                        )
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(3)
+            .background(AppTheme.Colors.cardBackground, in: Capsule())
+            .overlay {
+                Capsule().stroke(AppTheme.Colors.border, lineWidth: 0.75)
+            }
+
+            Spacer(minLength: 4)
+
+            if displayScope == .team && groupSize > 1 {
+                Text("人均 \(formattedMinorUnits(teamAveragePerPersonMinorUnits))")
+                    .font(.caption.monospacedDigit().weight(.semibold))
+                    .foregroundStyle(AppTheme.Colors.secondaryText)
+            }
         }
     }
 
     private var summaryGrid: some View {
-        LazyVGrid(
+        let isPersonal = displayScope == .personal
+        let budgetTitle = isPersonal ? "个人总预算" : (groupSize > 1 ? "团队总预算" : "总预算")
+        let budgetSubtitle: String? = {
+            guard trip.budgetMinorUnits > 0 else { return "未设定预算" }
+            if !isPersonal && groupSize > 1 {
+                return "按人均 \(formattedMinorUnits(trip.budgetMinorUnits)) × \(groupSize)人"
+            }
+            return nil
+        }()
+        let spentTitle = isPersonal ? "个人总支出" : "团队总支出"
+        let remainingTitle = remainingBudgetMinorUnits >= 0
+            ? (isPersonal ? "个人剩余预算" : "团队剩余预算")
+            : (isPersonal ? "个人已超支" : "团队已超支")
+        let remainingValueText = trip.budgetMinorUnits > 0
+            ? formattedMinorUnits(abs(remainingBudgetMinorUnits))
+            : "—"
+
+        return LazyVGrid(
             columns: [
                 GridItem(.flexible(), spacing: AppTheme.Spacing.medium),
                 GridItem(.flexible(), spacing: AppTheme.Spacing.medium)
@@ -49,30 +135,32 @@ struct ExpenseChartsView: View {
             spacing: AppTheme.Spacing.medium
         ) {
             StatCard(
-                title: "总预算",
-                value: formattedTripAmount(budgetAmount),
+                title: budgetTitle,
+                value: trip.budgetMinorUnits > 0 ? formattedMinorUnits(effectiveBudgetMinorUnits) : "未设定",
+                subtitle: budgetSubtitle,
                 systemImage: "creditcard",
-                accessibilityLabel: "总预算，\(formattedTripAmount(budgetAmount))"
+                accessibilityLabel: "\(budgetTitle)，\(formattedMinorUnits(effectiveBudgetMinorUnits))"
             )
 
             StatCard(
-                title: "总支出",
-                value: formattedTripAmount(totalSpentAmount),
+                title: spentTitle,
+                value: formattedMinorUnits(scopedTotalSpentMinorUnits),
+                subtitle: isPersonal && groupSize > 1 ? "团队共 \(formattedMinorUnits(teamTotalSpentMinorUnits))" : nil,
                 systemImage: "chart.line.uptrend.xyaxis",
-                accessibilityLabel: "总支出，\(formattedTripAmount(totalSpentAmount))"
+                accessibilityLabel: "\(spentTitle)，\(formattedMinorUnits(scopedTotalSpentMinorUnits))"
             )
 
             StatCard(
-                title: "剩余预算",
-                value: formattedTripAmount(remainingBudgetAmount),
+                title: remainingTitle,
+                value: remainingValueText,
                 systemImage: "banknote",
-                accessibilityLabel: "剩余预算，\(formattedTripAmount(remainingBudgetAmount))"
+                accessibilityLabel: "\(remainingTitle)，\(remainingValueText)"
             )
 
             StatCard(
                 title: "预算使用",
                 value: budgetUsageText,
-                subtitle: "占总预算",
+                subtitle: isPersonal ? "占个人总预算" : "占团队总预算",
                 systemImage: "chart.pie",
                 accessibilityLabel: "预算使用比例，\(budgetUsageText)"
             )
@@ -97,7 +185,7 @@ struct ExpenseChartsView: View {
             VStack(alignment: .leading, spacing: AppTheme.Spacing.medium) {
                 SectionHeaderView(
                     title: "按类别支出",
-                    subtitle: "按消费类别汇总"
+                    subtitle: displayScope == .personal ? "按个人分摊金额汇总" : "按团队总花费汇总"
                 )
 
                 Chart(categoryTotals) { item in
@@ -133,7 +221,7 @@ struct ExpenseChartsView: View {
             VStack(alignment: .leading, spacing: AppTheme.Spacing.medium) {
                 SectionHeaderView(
                     title: "每日支出",
-                    subtitle: "按支付日期汇总"
+                    subtitle: displayScope == .personal ? "按支付日期汇总（个人分摊）" : "按支付日期汇总（团队总计）"
                 )
 
                 Chart(dailyTotals) { item in
@@ -163,19 +251,26 @@ struct ExpenseChartsView: View {
     }
 
     private var categoryTotals: [CategoryExpenseTotal] {
-        ExpenseCategory.allCases.compactMap { category in
-            let totalAmount = trip.expenses
+        let members = tripMembers
+        let splits = tripSplits
+        let scope = displayScope
+
+        return ExpenseCategory.allCases.compactMap { category in
+            let totalMinor = trip.expenses
                 .filter { $0.category == category }
-                .reduce(Decimal(0)) { total, expense in
-                    total + amount(for: expense)
+                .reduce(0) { total, expense in
+                    total + SplitSettlementService
+                        .resolveShare(for: expense, members: members, splits: splits)
+                        .amountMinorUnits(for: scope)
                 }
 
-            guard amountValue(totalAmount) > 0 else { return nil }
+            guard totalMinor > 0 else { return nil }
+            let amount = AppTheme.Currency.decimal(fromMinorUnits: totalMinor, currencyCode: trip.currencyCode)
 
             return CategoryExpenseTotal(
                 category: category,
-                amount: totalAmount,
-                formattedAmount: formattedTripAmount(totalAmount)
+                amount: amount,
+                formattedAmount: formattedMinorUnits(totalMinor)
             )
         }
         .sorted { lhs, rhs in
@@ -184,20 +279,27 @@ struct ExpenseChartsView: View {
     }
 
     private var dailyTotals: [DailyExpenseTotal] {
-        var totals: [Date: Decimal] = [:]
+        var totals: [Date: Int] = [:]
         let calendar = Calendar.current
+        let members = tripMembers
+        let splits = tripSplits
+        let scope = displayScope
 
         for expense in trip.expenses {
             let day = calendar.startOfDay(for: expense.paidAt)
-            totals[day, default: Decimal(0)] += amount(for: expense)
+            let minor = SplitSettlementService
+                .resolveShare(for: expense, members: members, splits: splits)
+                .amountMinorUnits(for: scope)
+            totals[day, default: 0] += minor
         }
 
         return totals
-            .map { date, amount in
-                DailyExpenseTotal(
+            .map { date, totalMinor in
+                let amount = AppTheme.Currency.decimal(fromMinorUnits: totalMinor, currencyCode: trip.currencyCode)
+                return DailyExpenseTotal(
                     date: date,
                     amount: amount,
-                    formattedAmount: formattedTripAmount(amount)
+                    formattedAmount: formattedMinorUnits(totalMinor)
                 )
             }
             .sorted { lhs, rhs in
@@ -209,30 +311,50 @@ struct ExpenseChartsView: View {
         max(220, CGFloat(categoryTotals.count) * 44)
     }
 
-    private var budgetAmount: Decimal {
-        AppTheme.Currency.decimal(
-            fromMinorUnits: trip.budgetMinorUnits,
-            currencyCode: trip.currencyCode
+    /// 个人视角使用个人预算；团队视角按「人均预算 × 团队人数」对应换算团队总预算，保证预算与支出同口径对比。
+    private var effectiveBudgetMinorUnits: Int {
+        guard trip.budgetMinorUnits > 0 else { return 0 }
+        switch displayScope {
+        case .personal:
+            return trip.budgetMinorUnits
+        case .team:
+            return trip.budgetMinorUnits * max(groupSize, 1)
+        }
+    }
+
+    private var scopedTotalSpentMinorUnits: Int {
+        SplitSettlementService.totalMinorUnits(
+            for: trip.expenses,
+            scope: displayScope,
+            members: tripMembers,
+            splits: tripSplits
         )
     }
 
-    private var totalSpentAmount: Decimal {
-        trip.expenses.reduce(Decimal(0)) { total, expense in
-            total + amount(for: expense)
-        }
+    private var teamTotalSpentMinorUnits: Int {
+        SplitSettlementService.totalMinorUnits(
+            for: trip.expenses,
+            scope: .team,
+            members: tripMembers,
+            splits: tripSplits
+        )
     }
 
-    private var remainingBudgetAmount: Decimal {
-        budgetAmount - totalSpentAmount
+    private var teamAveragePerPersonMinorUnits: Int {
+        guard groupSize > 0 else { return teamTotalSpentMinorUnits }
+        return Int((Double(teamTotalSpentMinorUnits) / Double(groupSize)).rounded())
+    }
+
+    private var remainingBudgetMinorUnits: Int {
+        effectiveBudgetMinorUnits - scopedTotalSpentMinorUnits
     }
 
     private var budgetUsageText: String {
-        let budgetValue = amountValue(budgetAmount)
-        guard budgetValue > 0 else {
+        guard effectiveBudgetMinorUnits > 0 else {
             return "无预算"
         }
 
-        let percentage = amountValue(totalSpentAmount) / budgetValue
+        let percentage = Double(scopedTotalSpentMinorUnits) / Double(effectiveBudgetMinorUnits)
         return percentage.formatted(.percent.precision(.fractionLength(0...1)))
     }
 
@@ -240,24 +362,8 @@ struct ExpenseChartsView: View {
         Set(trip.expenses.map { $0.currencyCode.uppercased() }).count > 1
     }
 
-    private func amount(for expense: Expense) -> Decimal {
-        AppTheme.Currency.decimal(
-            fromMinorUnits: expense.amountMinorUnits,
-            currencyCode: expense.currencyCode
-        )
-    }
-
-    private func amountValue(_ amount: Decimal) -> Double {
-        NSDecimalNumber(decimal: amount).doubleValue
-    }
-
-    private func formattedTripAmount(_ amount: Decimal) -> String {
-        let minorUnits = AppTheme.Currency.minorUnits(
-            from: amount,
-            currencyCode: trip.currencyCode
-        )
-
-        return AppTheme.Currency.formatted(
+    private func formattedMinorUnits(_ minorUnits: Int) -> String {
+        AppTheme.Currency.formatted(
             minorUnits: minorUnits,
             currencyCode: trip.currencyCode
         )

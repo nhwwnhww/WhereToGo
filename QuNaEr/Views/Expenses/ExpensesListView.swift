@@ -13,6 +13,8 @@ struct ExpensesListView: View {
     @State private var triagingExpense: Expense?
     @State private var showingApplePayGuide = false
     @State private var showingBudgetEditor = false
+    @State private var showingSettlement = false
+    @State private var showingCharts = false
     @State private var exportShareItem: ExportShareItem?
     @State private var exportErrorMessage: String?
     @State private var deleteErrorMessage: String?
@@ -86,16 +88,16 @@ struct ExpensesListView: View {
                 }
                 .accessibilityLabel("导出消费 CSV")
 
-                NavigationLink {
-                    TripSettlementView(trip: trip)
+                Button {
+                    showingSettlement = true
                 } label: {
                     Image(systemName: "person.2.fill")
                         .accessibilityTapTarget()
                 }
                 .accessibilityLabel("分账与结账")
 
-                NavigationLink {
-                    ExpenseChartsView(trip: trip)
+                Button {
+                    showingCharts = true
                 } label: {
                     Image(systemName: "chart.bar.xaxis")
                         .accessibilityTapTarget()
@@ -145,6 +147,12 @@ struct ExpensesListView: View {
             Button("确定") { deleteErrorMessage = nil }
         } message: {
             Text(deleteErrorMessage ?? "请稍后重试。")
+        }
+        .navigationDestination(isPresented: $showingSettlement) {
+            TripSettlementView(trip: trip)
+        }
+        .navigationDestination(isPresented: $showingCharts) {
+            ExpenseChartsView(trip: trip)
         }
         .background(AppTheme.Colors.screenBackground)
     }
@@ -312,13 +320,17 @@ struct ExpensesListView: View {
             }
 
             HStack(spacing: 10) {
-                NavigationLink {
-                    TripSettlementView(trip: trip)
+                Button {
+                    showingSettlement = true
                 } label: {
                     HStack(spacing: 6) {
-                        Image(systemName: "person.2.fill")
-                        Text(pendingTransferCount > 0 ? "待结账 · \(pendingTransferCount) 笔" : "分账结账（\(max(tripMembers.count, 1))人）")
-                            .lineLimit(1)
+                        Image(systemName: pendingTransferCount == 0 && !tripSplits.isEmpty ? "checkmark.seal.fill" : "person.2.fill")
+                        Text(
+                            pendingTransferCount > 0
+                                ? "待结账 · \(pendingTransferCount) 笔"
+                                : (!tripSplits.isEmpty ? "账目已结清" : "分账结账（\(max(tripMembers.count, 1))人）")
+                        )
+                        .lineLimit(1)
                     }
                     .font(.caption.weight(.bold))
                     .foregroundStyle(.white)
@@ -328,8 +340,8 @@ struct ExpensesListView: View {
                 }
                 .buttonStyle(.plain)
 
-                NavigationLink {
-                    ExpenseChartsView(trip: trip)
+                Button {
+                    showingCharts = true
                 } label: {
                     HStack(spacing: 6) {
                         Image(systemName: "chart.pie.fill")
@@ -420,13 +432,23 @@ struct ExpensesListView: View {
                                 )
                             }
                             .buttonStyle(.plain)
-                            .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                            .swipeActions(edge: .leading, allowsFullSwipe: false) {
                                 Button {
                                     editingExpense = expense
                                 } label: {
                                     Label("编辑", systemImage: "pencil")
                                 }
                                 .tint(BrandColor.primaryBlue)
+
+                                if let expSplits = splitsByExpenseID[expense.id], !expSplits.isEmpty {
+                                    let isSettled = SplitSettlementService.settlementState(for: expSplits).isFullySettled
+                                    Button {
+                                        toggleExpenseSettled(expSplits, currentlySettled: isSettled)
+                                    } label: {
+                                        Label(isSettled ? "设为未结" : "已结清", systemImage: isSettled ? "arrow.uturn.backward.circle" : "checkmark.circle.fill")
+                                    }
+                                    .tint(isSettled ? BrandColor.goldenAmber : BrandColor.landscapeTeal)
+                                }
                             }
                             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                                 Button(role: .destructive) {
@@ -628,6 +650,14 @@ struct ExpensesListView: View {
         }
     }
 
+    private func toggleExpenseSettled(_ splits: [ExpenseSplit], currentlySettled: Bool) {
+        withAnimation(.easeInOut(duration: 0.2)) {
+            SplitSettlementService.setExpenseSettled(!currentlySettled, splits: splits)
+            try? modelContext.save()
+        }
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+    }
+
     private var isShowingExportError: Binding<Bool> {
         Binding(get: { exportErrorMessage != nil }, set: { if !$0 { exportErrorMessage = nil } })
     }
@@ -761,6 +791,19 @@ private struct ExpenseRowCard: View {
         !(expense.receiptImageFileName ?? "").isEmpty
     }
 
+    private var settlementState: ExpenseSettlementState {
+        SplitSettlementService.settlementState(for: splits)
+    }
+
+    private var settlementBadgeColor: Color {
+        switch settlementState {
+        case .settled: return BrandColor.landscapeTeal
+        case .partial: return BrandColor.goldenAmber
+        case .unsettled: return BrandColor.portraitCoral
+        case .none: return Color.secondary
+        }
+    }
+
     private var splitSummaryText: String? {
         if !splits.isEmpty, let first = splits.first {
             let payerName = memberNameByID[first.payerMemberID] ?? "成员"
@@ -807,6 +850,15 @@ private struct ExpenseRowCard: View {
                             .font(.subheadline.weight(.bold))
                             .foregroundStyle(.primary)
                             .lineLimit(1)
+
+                        if let badgeText = settlementState.badgeText {
+                            Text(badgeText)
+                                .font(.system(size: 10, weight: .bold))
+                                .foregroundStyle(settlementBadgeColor)
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 2)
+                                .background(settlementBadgeColor.opacity(0.15), in: Capsule())
+                        }
 
                         if hasReceipt {
                             Image(systemName: "doc.viewfinder")

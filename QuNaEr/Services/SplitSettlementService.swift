@@ -14,10 +14,37 @@ struct MemberBalance: Identifiable {
 }
 
 struct SettlementTransfer: Identifiable {
-    let id = UUID()
     let fromMember: TripMember
     let toMember: TripMember
     let amountMinorUnits: Int
+
+    var id: String {
+        "\(fromMember.id.uuidString)->\(toMember.id.uuidString)"
+    }
+}
+
+enum ExpenseSettlementState: Equatable {
+    case none
+    case unsettled
+    case partial(settledCount: Int, totalCount: Int)
+    case settled
+
+    var badgeText: String? {
+        switch self {
+        case .none:
+            return nil
+        case .unsettled:
+            return "待结账"
+        case let .partial(settled, total):
+            return "已结 \(settled)/\(total)"
+        case .settled:
+            return "已结清"
+        }
+    }
+
+    var isFullySettled: Bool {
+        self == .settled
+    }
 }
 
 enum ExpenseDisplayScope: String, CaseIterable, Identifiable {
@@ -59,6 +86,37 @@ struct ExpenseShareSummary {
 }
 
 enum SplitSettlementService {
+    /// 判断单笔消费的结账状态（仅统计非垫付人自己的应付分摊项）
+    static func settlementState(for expenseSplits: [ExpenseSplit]) -> ExpenseSettlementState {
+        guard !expenseSplits.isEmpty else { return .none }
+        let nonSelfSplits = expenseSplits.filter { $0.memberID != $0.payerMemberID }
+        guard !nonSelfSplits.isEmpty else { return .settled }
+
+        let settledCount = nonSelfSplits.filter(\.isSettled).count
+        if settledCount == 0 {
+            return .unsettled
+        } else if settledCount >= nonSelfSplits.count {
+            return .settled
+        } else {
+            return .partial(settledCount: settledCount, totalCount: nonSelfSplits.count)
+        }
+    }
+
+    /// 切换整笔消费下所有分摊记录的结清状态
+    static func setExpenseSettled(_ settled: Bool, splits: [ExpenseSplit]) {
+        let now = settled ? Date.now : nil
+        for split in splits {
+            split.isSettled = settled
+            split.settledAt = now
+        }
+    }
+
+    /// 切换单个成员在某笔消费上的结清状态
+    static func toggleSplitSettled(_ split: ExpenseSplit) {
+        split.isSettled.toggle()
+        split.settledAt = split.isSettled ? .now : nil
+    }
+
     /// 计算单笔消费在「我的花费」与「团队总计」两个视角下的金额。
     /// 优先使用 SwiftData 中的 `ExpenseSplit` 精确分账；若尚未建分账记录，则自动识别备注/标题中的团队人数（如“5人团队”）。
     static func resolveShare(
@@ -169,13 +227,16 @@ enum SplitSettlementService {
         return max(members.count, maxFromExpenses, 1)
     }
 
-    private static func extractHeadcount(from text: String) -> Int? {
+    private static let headcountRegexes: [NSRegularExpression] = {
         let patterns = [
             #"(\d+)\s*人(?:团队|同行|均摊|平摊|份|AA|aa|总价|合)"#,
             #"(\d+)\s*(?:成人|位|人)"#
         ]
-        for pattern in patterns {
-            guard let regex = try? NSRegularExpression(pattern: pattern) else { continue }
+        return patterns.compactMap { try? NSRegularExpression(pattern: $0) }
+    }()
+
+    private static func extractHeadcount(from text: String) -> Int? {
+        for regex in headcountRegexes {
             let nsRange = NSRange(text.startIndex..<text.endIndex, in: text)
             if let match = regex.firstMatch(in: text, range: nsRange),
                let range = Range(match.range(at: 1), in: text),
@@ -217,23 +278,21 @@ enum SplitSettlementService {
     }
 
     /// 计算每个同行人的实付、应付和净余额。
+    /// 默认仅计算未结清（`!isSettled`）的分摊记录；传入 `includeSettled: true` 可查看全周期历史统计。
     static func computeBalances(
         members: [TripMember],
-        splits: [ExpenseSplit]
+        splits: [ExpenseSplit],
+        includeSettled: Bool = false
     ) -> [MemberBalance] {
         var paidMap: [UUID: Int] = [:]
         var owedMap: [UUID: Int] = [:]
 
-        // 按 expenseID 分组，每笔消费的总分摊额归属其 payerMemberID 的实付
-        let grouped = Dictionary(grouping: splits, by: \.expenseID)
-        for (_, expenseSplits) in grouped {
-            guard let payerID = expenseSplits.first?.payerMemberID else { continue }
-            let expenseTotal = expenseSplits.reduce(0) { $0 + $1.shareMinorUnits }
-            paidMap[payerID, default: 0] += expenseTotal
-
-            for split in expenseSplits {
-                owedMap[split.memberID, default: 0] += split.shareMinorUnits
+        for split in splits {
+            if !includeSettled && split.isSettled {
+                continue
             }
+            paidMap[split.payerMemberID, default: 0] += split.shareMinorUnits
+            owedMap[split.memberID, default: 0] += split.shareMinorUnits
         }
 
         return members.map { member in
@@ -291,7 +350,7 @@ enum SplitSettlementService {
     ) -> String {
         var lines: [String] = ["【\(tripName) · 旅行分账结算】"]
         lines.append("")
-        lines.append("个人净额：")
+        lines.append("待结净额：")
         for b in balances {
             let sign = b.netBalanceMinorUnits >= 0 ? "+" : "-"
             let formatted = AppTheme.Currency.formatted(minorUnits: abs(b.netBalanceMinorUnits), currencyCode: currencyCode)
@@ -299,7 +358,7 @@ enum SplitSettlementService {
         }
         lines.append("")
         if transfers.isEmpty {
-            lines.append("所有账目已结平，无需转账。")
+            lines.append("所有账目已结清，无需转账。")
         } else {
             lines.append("最少转账方案（共 \(transfers.count) 笔）：")
             for t in transfers {

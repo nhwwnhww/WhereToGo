@@ -1,15 +1,34 @@
+import SwiftData
 import SwiftUI
 import UIKit
 
 struct ExpenseDetailView: View {
+    @Environment(\.modelContext) private var modelContext
+    @Query private var allSplits: [ExpenseSplit]
+    @Query private var allMembers: [TripMember]
     @State private var isShowingEditForm = false
 
     let expense: Expense
+
+    private var expenseSplits: [ExpenseSplit] {
+        allSplits.filter { $0.expenseID == expense.id }
+    }
+
+    private var memberNameByID: [UUID: String] {
+        Dictionary(uniqueKeysWithValues: allMembers.map { ($0.id, $0.name) })
+    }
+
+    private var settlementState: ExpenseSettlementState {
+        SplitSettlementService.settlementState(for: expenseSplits)
+    }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: AppTheme.Spacing.medium) {
                 headerCard
+                if !expenseSplits.isEmpty {
+                    settlementCard
+                }
                 detailsCard
                 notesCard
                 receiptCard
@@ -37,10 +56,23 @@ struct ExpenseDetailView: View {
     private var headerCard: some View {
         CardContainer {
             VStack(alignment: .leading, spacing: AppTheme.Spacing.small) {
-                Text(expense.title)
-                    .font(.title2.weight(.semibold))
-                    .foregroundStyle(.primary)
-                    .fixedSize(horizontal: false, vertical: true)
+                HStack(alignment: .top, spacing: 8) {
+                    Text(expense.title)
+                        .font(.title2.weight(.semibold))
+                        .foregroundStyle(.primary)
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    Spacer(minLength: 4)
+
+                    if let badge = settlementState.badgeText {
+                        Text(badge)
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(settlementAccentColor)
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 4)
+                            .background(settlementAccentColor.opacity(0.15), in: Capsule())
+                    }
+                }
 
                 Text(formattedAmount)
                     .font(.largeTitle.weight(.bold))
@@ -55,6 +87,144 @@ struct ExpenseDetailView: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(expense.title), 金额 \(formattedAmount), 类别 \(expense.category.displayName)")
+    }
+
+    private var settlementCard: some View {
+        let sortedSplits = expenseSplits.sorted { lhs, rhs in
+            let lName = memberNameByID[lhs.memberID] ?? ""
+            let rName = memberNameByID[rhs.memberID] ?? ""
+            return lName < rName
+        }
+        let payerName = sortedSplits.first.flatMap { memberNameByID[$0.payerMemberID] } ?? "成员"
+        let isFullySettled = settlementState.isFullySettled
+
+        return CardContainer {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("分账与结账状态")
+                            .font(.headline.weight(.bold))
+                        Text("\(payerName)垫付 · 共 \(sortedSplits.count) 人分摊")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    Spacer()
+
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            SplitSettlementService.setExpenseSettled(!isFullySettled, splits: expenseSplits)
+                            try? modelContext.save()
+                        }
+                        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                    } label: {
+                        Label(
+                            isFullySettled ? "设为未结账" : "整笔标记已结清",
+                            systemImage: isFullySettled ? "arrow.uturn.backward.circle" : "checkmark.circle.fill"
+                        )
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(isFullySettled ? Color.secondary : .white)
+                        .padding(.horizontal, 11)
+                        .padding(.vertical, 6)
+                        .background(
+                            isFullySettled ? AppTheme.Colors.elevatedBackground : BrandColor.landscapeTeal,
+                            in: Capsule()
+                        )
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                Divider()
+
+                ForEach(sortedSplits) { split in
+                    let isPayerSelf = split.memberID == split.payerMemberID
+                    let memberName = memberNameByID[split.memberID] ?? "成员"
+                    let shareText = AppTheme.Currency.formatted(minorUnits: split.shareMinorUnits, currencyCode: expense.currencyCode)
+
+                    HStack(spacing: 10) {
+                        if isPayerSelf {
+                            Image(systemName: "person.fill.checkmark")
+                                .font(.subheadline)
+                                .foregroundStyle(BrandColor.tiffanyBlue)
+                                .frame(width: 22)
+                        } else {
+                            Button {
+                                withAnimation(.easeInOut(duration: 0.2)) {
+                                    SplitSettlementService.toggleSplitSettled(split)
+                                    try? modelContext.save()
+                                }
+                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            } label: {
+                                Image(systemName: split.isSettled ? "checkmark.circle.fill" : "circle")
+                                    .font(.title3)
+                                    .foregroundStyle(split.isSettled ? BrandColor.landscapeTeal : Color.secondary)
+                                    .frame(width: 22)
+                            }
+                            .buttonStyle(.plain)
+                        }
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            HStack(spacing: 6) {
+                                Text(memberName)
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(split.isSettled ? .secondary : .primary)
+                                if isPayerSelf {
+                                    Text("垫付人")
+                                        .font(.caption2.weight(.semibold))
+                                        .foregroundStyle(BrandColor.tiffanyBlue)
+                                        .padding(.horizontal, 6)
+                                        .padding(.vertical, 2)
+                                        .background(BrandColor.tiffanyBlue.opacity(0.14), in: Capsule())
+                                }
+                            }
+
+                            if let settledAt = split.settledAt, split.isSettled, !isPayerSelf {
+                                Text("已于 \(settledAt.formatted(.dateTime.month().day().hour().minute())) 结清")
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+
+                        Spacer()
+
+                        Text(shareText)
+                            .font(.subheadline.monospacedDigit().weight(.bold))
+                            .foregroundStyle(split.isSettled || isPayerSelf ? .secondary : .primary)
+
+                        if !isPayerSelf {
+                            Button {
+                                withAnimation(.easeInOut(duration: 0.2)) {
+                                    SplitSettlementService.toggleSplitSettled(split)
+                                    try? modelContext.save()
+                                }
+                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            } label: {
+                                Text(split.isSettled ? "已结清" : "待结账")
+                                    .font(.caption2.weight(.bold))
+                                    .foregroundStyle(split.isSettled ? BrandColor.landscapeTeal : BrandColor.portraitCoral)
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 4)
+                                    .background(
+                                        (split.isSettled ? BrandColor.landscapeTeal : BrandColor.portraitCoral).opacity(0.14),
+                                        in: Capsule()
+                                    )
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(.vertical, 2)
+                }
+            }
+        }
+    }
+
+    private var settlementAccentColor: Color {
+        switch settlementState {
+        case .settled: return BrandColor.landscapeTeal
+        case .partial: return BrandColor.goldenAmber
+        case .unsettled: return BrandColor.portraitCoral
+        case .none: return Color.secondary
+        }
     }
 
     private var detailsCard: some View {
@@ -114,21 +284,17 @@ struct ExpenseDetailView: View {
             VStack(alignment: .leading, spacing: AppTheme.Spacing.small) {
                 SectionHeaderView(title: "收据图片")
 
-                if receiptFileName != nil {
-                    if let receiptImage {
-                        Image(uiImage: receiptImage)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(maxWidth: .infinity)
-                            .clipShape(RoundedRectangle(cornerRadius: AppTheme.Radius.medium, style: .continuous))
-                            .accessibilityLabel("收据图片，\(expense.title)，金额 \(formattedAmount)，支付时间 \(paidAtText)")
-                    } else {
+                if let receiptFileName {
+                    LocalAsyncImage(fileName: receiptFileName, maxPixelSize: 1200, contentMode: .fit) {
                         ReceiptPlaceholderView(
-                            title: "未找到收据图片",
-                            message: "原收据图片可能已被移动或删除，当前无法显示。",
-                            systemImage: "photo.badge.exclamationmark"
+                            title: "正在加载收据图片",
+                            message: "若图片已被移除则会保持占位提示。",
+                            systemImage: "doc.viewfinder"
                         )
                     }
+                    .frame(maxWidth: .infinity)
+                    .clipShape(RoundedRectangle(cornerRadius: AppTheme.Radius.medium, style: .continuous))
+                    .accessibilityLabel("收据图片，\(expense.title)，金额 \(formattedAmount)，支付时间 \(paidAtText)")
                 } else {
                     ReceiptPlaceholderView(
                         title: "未添加收据",
@@ -162,14 +328,6 @@ struct ExpenseDetailView: View {
         }
 
         return receiptImageFileName
-    }
-
-    private var receiptImage: UIImage? {
-        guard let receiptFileName else {
-            return nil
-        }
-
-        return ImageStorageService.loadImage(fileName: receiptFileName)
     }
 
     private var hasReceipt: Bool {

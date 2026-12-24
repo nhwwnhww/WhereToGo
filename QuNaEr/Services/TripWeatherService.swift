@@ -6,7 +6,7 @@ import WeatherKit
 
 // MARK: - 行程天气与穿衣建议数据模型
 
-enum TripWeatherSource: String, Sendable {
+enum TripWeatherSource: String, Codable, Sendable {
     case appleWeather = "Apple 天气"
     case openMeteoFallback = "实时气象"
 
@@ -15,7 +15,7 @@ enum TripWeatherSource: String, Sendable {
     }
 }
 
-struct TripWeatherStop: Identifiable, Hashable, Sendable {
+struct TripWeatherStop: Identifiable, Hashable, Codable, Sendable {
     let id: String
     let name: String
     let subtitle: String
@@ -28,7 +28,7 @@ struct TripWeatherStop: Identifiable, Hashable, Sendable {
     }
 }
 
-struct TripCurrentWeather: Sendable {
+struct TripCurrentWeather: Codable, Sendable {
     let temperatureC: Double
     let apparentTemperatureC: Double
     let humidityPercent: Int
@@ -39,7 +39,7 @@ struct TripCurrentWeather: Sendable {
     let isDay: Bool
 }
 
-struct TripDailyWeather: Identifiable, Sendable {
+struct TripDailyWeather: Identifiable, Codable, Sendable {
     let id: String
     let date: Date
     let lowTempC: Double
@@ -52,7 +52,7 @@ struct TripDailyWeather: Identifiable, Sendable {
     let outfitTag: String
 }
 
-struct TripOutfitAdvice: Sendable {
+struct TripOutfitAdvice: Codable, Sendable {
     let headline: String
     let compactSummary: String
     let baseLayer: String
@@ -62,7 +62,7 @@ struct TripOutfitAdvice: Sendable {
     let gearTags: [String]
 }
 
-struct TripWeatherReport: Sendable {
+struct TripWeatherReport: Codable, Sendable {
     let stop: TripWeatherStop
     let source: TripWeatherSource
     let current: TripCurrentWeather
@@ -71,6 +71,43 @@ struct TripWeatherReport: Sendable {
     let tripWindowSummary: String?
     let attributionLegalURL: URL?
     let fetchedAt: Date
+    let isFromOfflineCache: Bool
+
+    init(
+        stop: TripWeatherStop,
+        source: TripWeatherSource,
+        current: TripCurrentWeather,
+        daily: [TripDailyWeather],
+        todayOutfit: TripOutfitAdvice,
+        tripWindowSummary: String?,
+        attributionLegalURL: URL?,
+        fetchedAt: Date,
+        isFromOfflineCache: Bool = false
+    ) {
+        self.stop = stop
+        self.source = source
+        self.current = current
+        self.daily = daily
+        self.todayOutfit = todayOutfit
+        self.tripWindowSummary = tripWindowSummary
+        self.attributionLegalURL = attributionLegalURL
+        self.fetchedAt = fetchedAt
+        self.isFromOfflineCache = isFromOfflineCache
+    }
+
+    func markedAsOfflineCache() -> TripWeatherReport {
+        TripWeatherReport(
+            stop: stop,
+            source: source,
+            current: current,
+            daily: daily,
+            todayOutfit: todayOutfit,
+            tripWindowSummary: tripWindowSummary,
+            attributionLegalURL: attributionLegalURL,
+            fetchedAt: fetchedAt,
+            isFromOfflineCache: true
+        )
+    }
 }
 
 // MARK: - 行程天气服务（Apple WeatherKit 优先 + 零配置 Open-Meteo 无缝降级）
@@ -170,6 +207,10 @@ actor TripWeatherService {
 
     // MARK: - 拉取天气（优先 Apple WeatherKit，未开启 Capability 时无缝切换 Open-Meteo）
 
+    func clearMemoryCache() {
+        cache.removeAll()
+    }
+
     func fetchReport(
         for stop: TripWeatherStop,
         tripStartDate: Date,
@@ -188,18 +229,28 @@ actor TripWeatherService {
             tripEndDate: tripEndDate
         ) {
             cache[stop.id] = CacheEntry(report: appleReport, expiresAt: Date().addingTimeInterval(cacheTTL))
+            OfflineCacheManager.shared.saveWeatherReport(appleReport)
             return appleReport
         }
         #endif
 
         // 2) 自动无缝降级到 Open-Meteo 实时预报（免 Key，确保首次运行零报错）
-        let fallbackReport = try await fetchOpenMeteo(
-            stop: stop,
-            tripStartDate: tripStartDate,
-            tripEndDate: tripEndDate
-        )
-        cache[stop.id] = CacheEntry(report: fallbackReport, expiresAt: Date().addingTimeInterval(cacheTTL))
-        return fallbackReport
+        do {
+            let fallbackReport = try await fetchOpenMeteo(
+                stop: stop,
+                tripStartDate: tripStartDate,
+                tripEndDate: tripEndDate
+            )
+            cache[stop.id] = CacheEntry(report: fallbackReport, expiresAt: Date().addingTimeInterval(cacheTTL))
+            OfflineCacheManager.shared.saveWeatherReport(fallbackReport)
+            return fallbackReport
+        } catch {
+            // 3) 离线或网络异常时自动读取磁盘缓存，确保无网也可正常查看天气与穿衣建议
+            if let offlineReport = OfflineCacheManager.shared.loadWeatherReport(for: stop.id) {
+                return offlineReport
+            }
+            throw error
+        }
     }
 
     #if canImport(WeatherKit)

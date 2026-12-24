@@ -1,6 +1,12 @@
 import Foundation
 
 enum MoneyUtilities {
+    // 线程安全的 NumberFormatter 复用池，消除每次渲染重复构建 ICU 格式器的 CPU 开销
+    private static let formatterLock = NSLock()
+    private static var currencyFormatters: [String: NumberFormatter] = [:]
+    private static var decimalParseFormatters: [String: NumberFormatter] = [:]
+    private static var inputTextFormatters: [String: NumberFormatter] = [:]
+
     static func decimal(fromMinorUnits minorUnits: Int, currencyCode: String) -> Decimal {
         decimal(fromMinorUnits: minorUnits, fractionDigits: fractionDigits(for: currencyCode))
     }
@@ -26,12 +32,25 @@ enum MoneyUtilities {
         locale: Locale = .current
     ) -> String {
         let amount = decimal(fromMinorUnits: minorUnits, currencyCode: currencyCode)
-        let formatter = NumberFormatter()
-        formatter.locale = locale
-        formatter.numberStyle = .currency
-        formatter.currencyCode = currencyCode
-        formatter.minimumFractionDigits = fractionDigits(for: currencyCode)
-        formatter.maximumFractionDigits = fractionDigits(for: currencyCode)
+        let digits = fractionDigits(for: currencyCode)
+        let key = "\(locale.identifier)|\(currencyCode.uppercased())|\(digits)"
+
+        formatterLock.lock()
+        defer { formatterLock.unlock() }
+
+        let formatter: NumberFormatter
+        if let cached = currencyFormatters[key] {
+            formatter = cached
+        } else {
+            let created = NumberFormatter()
+            created.locale = locale
+            created.numberStyle = .currency
+            created.currencyCode = currencyCode
+            created.minimumFractionDigits = digits
+            created.maximumFractionDigits = digits
+            currencyFormatters[key] = created
+            formatter = created
+        }
 
         return formatter.string(from: NSDecimalNumber(decimal: amount)) ?? "\(currencyCode) \(amount)"
     }
@@ -40,12 +59,24 @@ enum MoneyUtilities {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }
 
-        let formatter = NumberFormatter()
-        formatter.locale = locale
-        formatter.numberStyle = .decimal
-        formatter.generatesDecimalNumbers = true
+        let key = locale.identifier
+        let parsedNumber: NSNumber?
+        formatterLock.lock()
+        let formatter: NumberFormatter
+        if let cached = decimalParseFormatters[key] {
+            formatter = cached
+        } else {
+            let created = NumberFormatter()
+            created.locale = locale
+            created.numberStyle = .decimal
+            created.generatesDecimalNumbers = true
+            decimalParseFormatters[key] = created
+            formatter = created
+        }
+        parsedNumber = formatter.number(from: trimmed)
+        formatterLock.unlock()
 
-        if let decimalNumber = formatter.number(from: trimmed) as? NSDecimalNumber {
+        if let decimalNumber = parsedNumber as? NSDecimalNumber {
             return decimalNumber.decimalValue
         }
 
@@ -64,12 +95,25 @@ enum MoneyUtilities {
         locale: Locale = .current
     ) -> String {
         let amount = decimal(fromMinorUnits: minorUnits, currencyCode: currencyCode)
-        let formatter = NumberFormatter()
-        formatter.locale = locale
-        formatter.numberStyle = .decimal
-        formatter.minimumFractionDigits = 0
-        formatter.maximumFractionDigits = fractionDigits(for: currencyCode)
-        formatter.usesGroupingSeparator = false
+        let digits = fractionDigits(for: currencyCode)
+        let key = "\(locale.identifier)|\(digits)"
+
+        formatterLock.lock()
+        defer { formatterLock.unlock() }
+
+        let formatter: NumberFormatter
+        if let cached = inputTextFormatters[key] {
+            formatter = cached
+        } else {
+            let created = NumberFormatter()
+            created.locale = locale
+            created.numberStyle = .decimal
+            created.minimumFractionDigits = 0
+            created.maximumFractionDigits = digits
+            created.usesGroupingSeparator = false
+            inputTextFormatters[key] = created
+            formatter = created
+        }
 
         return formatter.string(from: NSDecimalNumber(decimal: amount)) ?? "\(amount)"
     }
@@ -86,9 +130,16 @@ enum MoneyUtilities {
     }
 
     private static func powerOfTen(_ exponent: Int) -> Decimal {
-        guard exponent > 0 else { return 1 }
-        return (0..<exponent).reduce(Decimal(1)) { value, _ in
-            value * 10
+        switch exponent {
+        case 0: return 1
+        case 1: return 10
+        case 2: return 100
+        case 3: return 1000
+        default:
+            guard exponent > 0 else { return 1 }
+            return (0..<exponent).reduce(Decimal(1)) { value, _ in
+                value * 10
+            }
         }
     }
 }

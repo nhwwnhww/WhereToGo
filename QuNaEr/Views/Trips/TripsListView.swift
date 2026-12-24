@@ -437,9 +437,8 @@ private struct EditorialTripCard: View {
         TripStatusFormatter.presentation(for: trip)
     }
 
-    private var coverPhoto: UIImage? {
-        guard let first = trip.photos.first else { return nil }
-        return ImageStorageService.loadImage(fileName: first.imageFileName)
+    private var coverPhotoFileName: String? {
+        trip.photos.first?.imageFileName
     }
 
     private var tripDays: Int {
@@ -476,10 +475,10 @@ private struct EditorialTripCard: View {
             // 顶部视觉封面带（真实旅行首图 或 微影深空石墨-蒂芙尼渐变 + 精密刻度纹理）
             ZStack(alignment: .bottomLeading) {
                 Group {
-                    if let coverPhoto {
-                        Image(uiImage: coverPhoto)
-                            .resizable()
-                            .scaledToFill()
+                    if let coverPhotoFileName {
+                        LocalAsyncImage(fileName: coverPhotoFileName, maxPixelSize: 800, contentMode: .fill) {
+                            BrandColor.studioBannerGradient
+                        }
                     } else {
                         ZStack {
                             BrandColor.studioBannerGradient

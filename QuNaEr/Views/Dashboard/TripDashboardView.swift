@@ -16,6 +16,10 @@ struct TripDashboardView: View {
     @State private var isSyncingCloud = false
     @State private var cloudSyncBannerText: String?
     @State private var cloudSyncBannerIsError = false
+    @State private var cachedGuideCount: Int = 0
+    @State private var cachedEcoFootnote: String = "路边高频树木与鸟兽"
+    @State private var cachedGeoMetric: String = "地貌预警"
+    @State private var cachedGeoFootnote: String = "地貌 · 落石预警 · 化石"
 
     let trip: Trip
 
@@ -66,9 +70,12 @@ struct TripDashboardView: View {
         return Int((Double(teamSpentMinorUnits) / Double(groupSize)).rounded())
     }
 
-    private var coverPhoto: UIImage? {
-        guard let first = trip.photos.first else { return nil }
-        return ImageStorageService.loadImage(fileName: first.imageFileName)
+    private var coverPhotoFileName: String? {
+        trip.photos.first?.imageFileName
+    }
+
+    private var placesDigest: String {
+        "\(trip.places.count)-\(trip.places.first?.id.uuidString ?? "")-\(trip.updatedAt.timeIntervalSince1970)"
     }
 
     private var budgetRatio: Double {
@@ -152,6 +159,16 @@ struct TripDashboardView: View {
         .onAppear {
             cloudConfig = CloudTripInboxService.loadConfig()
         }
+        .task(id: placesDigest) {
+            let guideSections = TripGuideService.buildGuideSections(for: trip)
+            let primaryStop = TripWeatherService.weatherStops(for: trip).first
+            let ecoProfile = primaryStop.map { TripEcosystemService.regionalProfile(for: $0) }
+            let geoProfile = primaryStop.map { TripGeologyService.regionalProfile(for: $0) }
+            cachedGuideCount = guideSections.count
+            cachedEcoFootnote = ecoProfile?.curatedSpecies.prefix(2).map(\.commonName).joined(separator: " · ") ?? "路边高频树木与鸟兽"
+            cachedGeoMetric = geoProfile.map { "\($0.fossilLevel.emoji) \($0.hazardLevel.rawValue)" } ?? "地貌预警"
+            cachedGeoFootnote = geoProfile?.landformBadge ?? "地貌 · 落石预警 · 化石"
+        }
         .sheet(isPresented: $showingCloudInbox, onDismiss: {
             cloudConfig = CloudTripInboxService.loadConfig()
         }) {
@@ -184,10 +201,10 @@ struct TripDashboardView: View {
             // 封面视觉区
             ZStack(alignment: .bottomLeading) {
                 Group {
-                    if let coverPhoto {
-                        Image(uiImage: coverPhoto)
-                            .resizable()
-                            .scaledToFill()
+                    if let coverPhotoFileName {
+                        LocalAsyncImage(fileName: coverPhotoFileName, maxPixelSize: 960, contentMode: .fill) {
+                            BrandColor.studioBannerGradient
+                        }
                     } else {
                         ZStack {
                             BrandColor.studioBannerGradient
@@ -508,10 +525,6 @@ struct TripDashboardView: View {
     // MARK: - 3. 出行向导（两列 2×2 紧凑小块：天气穿衣 / 行程向导 / 沿途生态 / 地质化石）
 
     private var smartGuideGridSection: some View {
-        let guideSections = TripGuideService.buildGuideSections(for: trip)
-        let primaryStop = TripWeatherService.weatherStops(for: trip).first
-        let ecoProfile = primaryStop.map { TripEcosystemService.regionalProfile(for: $0) }
-        let geoProfile = primaryStop.map { TripGeologyService.regionalProfile(for: $0) }
         let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
 
         return VStack(alignment: .leading, spacing: 10) {
@@ -519,7 +532,7 @@ struct TripDashboardView: View {
                 Text("出行向导")
                     .font(.headline.weight(.bold))
                 Spacer()
-                Text(guideSections.isEmpty ? "智能感知" : "\(guideSections.count) 个大区")
+                Text(cachedGuideCount == 0 ? "智能感知" : "\(cachedGuideCount) 个大区")
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(AppTheme.Colors.secondaryText)
             }
@@ -529,7 +542,7 @@ struct TripDashboardView: View {
 
                 BentoCompactCard(
                     title: "行程向导",
-                    metric: guideSections.isEmpty ? "待生成" : "\(guideSections.count) 站清单",
+                    metric: cachedGuideCount == 0 ? "待生成" : "\(cachedGuideCount) 站清单",
                     footnote: "动植物 · 化石 · 特色美食",
                     icon: "safari.fill",
                     tint: BrandColor.tiffanyBlue
@@ -540,7 +553,7 @@ struct TripDashboardView: View {
                 BentoCompactCard(
                     title: "沿途生态",
                     metric: "🌳 🐦 🦘",
-                    footnote: ecoProfile?.curatedSpecies.prefix(2).map(\.commonName).joined(separator: " · ") ?? "路边高频树木与鸟兽",
+                    footnote: cachedEcoFootnote,
                     icon: "leaf.fill",
                     tint: BrandColor.landscapeTeal
                 ) {
@@ -549,8 +562,8 @@ struct TripDashboardView: View {
 
                 BentoCompactCard(
                     title: "地质与化石",
-                    metric: geoProfile.map { "\($0.fossilLevel.emoji) \($0.hazardLevel.rawValue)" } ?? "地貌预警",
-                    footnote: geoProfile?.landformBadge ?? "地貌 · 落石预警 · 化石",
+                    metric: cachedGeoMetric,
+                    footnote: cachedGeoFootnote,
                     icon: "mountain.2.fill",
                     tint: BrandColor.goldenAmber
                 ) {
@@ -633,14 +646,12 @@ struct TripDashboardView: View {
                         } else {
                             HStack(spacing: 4) {
                                 ForEach(trip.photos.prefix(3)) { photo in
-                                    if let img = ImageStorageService.loadImage(fileName: photo.imageFileName) {
-                                        Image(uiImage: img)
-                                            .resizable()
-                                            .scaledToFill()
-                                            .frame(height: 36)
-                                            .frame(maxWidth: .infinity)
-                                            .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+                                    LocalAsyncImage(fileName: photo.imageFileName, maxPixelSize: 220, contentMode: .fill) {
+                                        AppTheme.Colors.elevatedBackground
                                     }
+                                    .frame(height: 36)
+                                    .frame(maxWidth: .infinity)
+                                    .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
                                 }
                             }
                             Text("旅行相册")

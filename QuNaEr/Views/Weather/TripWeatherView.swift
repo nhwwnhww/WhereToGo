@@ -360,15 +360,19 @@ struct TripWeatherDetailView: View {
                         Text(report.stop.name)
                             .font(.title3.weight(.bold))
                             .foregroundStyle(.white)
-                        Text(report.source.rawValue)
+                        Text(report.isFromOfflineCache ? "离线缓存" : report.source.rawValue)
                             .font(.caption2.weight(.bold))
-                            .foregroundStyle(BrandColor.mistMint)
+                            .foregroundStyle(report.isFromOfflineCache ? BrandColor.goldenAmber : BrandColor.mistMint)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 3)
                             .background(.white.opacity(0.14), in: Capsule())
                     }
 
-                    Text(report.current.conditionTitle)
+                    Text(
+                        report.isFromOfflineCache
+                            ? "\(report.current.conditionTitle) · 缓存于 \(report.fetchedAt.formatted(.dateTime.month(.twoDigits).day(.twoDigits).hour().minute()))"
+                            : report.current.conditionTitle
+                    )
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(.white.opacity(0.85))
                 }

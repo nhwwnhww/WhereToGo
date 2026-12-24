@@ -155,30 +155,20 @@ private struct PhotoGridCard: View {
 
     @ViewBuilder
     private var thumbnail: some View {
-        if let image = ImageStorageService.loadImage(fileName: photo.imageFileName) {
-            Image(uiImage: image)
-                .resizable()
-                .scaledToFill()
-                .accessibilityLabel("照片缩略图，\(titleText)，拍摄时间 \(capturedAtText)")
-        } else {
+        LocalAsyncImage(fileName: photo.imageFileName, maxPixelSize: 480, contentMode: .fill) {
             ZStack {
                 AppTheme.Colors.elevatedBackground
 
                 VStack(spacing: AppTheme.Spacing.xSmall) {
-                    Image(systemName: "photo.badge.exclamationmark")
+                    Image(systemName: "photo")
                         .font(.system(size: AppTheme.IconSize.medium, weight: .semibold))
                         .foregroundStyle(.secondary)
                         .accessibilityHidden(true)
-
-                    Text("图片无法显示")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
                 }
                 .padding(AppTheme.Spacing.small)
             }
-            .accessibilityLabel("照片缩略图无法显示，\(titleText)，拍摄时间 \(capturedAtText)")
         }
+        .accessibilityLabel("照片缩略图，\(titleText)，拍摄时间 \(capturedAtText)")
     }
 
     private var titleText: String {

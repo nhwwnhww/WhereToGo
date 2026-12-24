@@ -41,6 +41,8 @@ final class ExpenseSplit {
     var shareMinorUnits: Int
     var splitModeRaw: String
     var createdAt: Date
+    var isSettled: Bool = false
+    var settledAt: Date?
 
     var splitMode: ExpenseSplitMode {
         get { ExpenseSplitMode(rawValue: splitModeRaw) ?? .equal }
@@ -55,7 +57,9 @@ final class ExpenseSplit {
         memberID: UUID,
         shareMinorUnits: Int,
         splitMode: ExpenseSplitMode = .equal,
-        createdAt: Date = .now
+        createdAt: Date = .now,
+        isSettled: Bool = false,
+        settledAt: Date? = nil
     ) {
         self.id = id
         self.expenseID = expenseID
@@ -65,5 +69,7 @@ final class ExpenseSplit {
         self.shareMinorUnits = shareMinorUnits
         self.splitModeRaw = splitMode.rawValue
         self.createdAt = createdAt
+        self.isSettled = isSettled
+        self.settledAt = settledAt
     }
 }
